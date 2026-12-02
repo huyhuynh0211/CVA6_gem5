@@ -1,0 +1,12 @@
+# Gem5xCVA6 - RTL-calibrated timing mirror (installed into gem5/src/cva6_rtl_mirror
+# by step2_gem5_model/src/apply_rtl_mirror_patch.py; gem5's src/SConscript picks
+# up every SConscript below src/ automatically).
+
+Import('*')
+
+SimObject('Cva6RtlMirror.py', sim_objects=['Cva6RtlMirror'])
+
+Source('cva6_rtl_engine.cc')
+Source('cva6_rtl_mirror.cc')
+
+DebugFlag('Cva6RtlMirror', "Gem5xCVA6 RTL-calibrated timing mirror")

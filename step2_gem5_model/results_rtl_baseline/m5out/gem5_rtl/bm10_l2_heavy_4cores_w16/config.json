@@ -1,0 +1,1706 @@
+{
+    "type": "Root",
+    "cxx_class": "gem5::Root",
+    "name": null,
+    "path": "root",
+    "eventq_index": 0,
+    "full_system": true,
+    "sim_quantum": 0,
+    "time_sync_enable": false,
+    "time_sync_period": 100000000000,
+    "time_sync_spin_threshold": 100000000,
+    "system": {
+        "type": "System",
+        "cxx_class": "gem5::System",
+        "name": "system",
+        "path": "system",
+        "auto_unlink_shared_backstore": false,
+        "cache_line_size": 64,
+        "eventq_index": 0,
+        "exit_on_work_items": false,
+        "external_memory_ranges": [],
+        "init_param": 0,
+        "is_sparse_restore": false,
+        "m5ops_base": 0,
+        "mem_mode": "timing",
+        "mem_ranges": [
+            "2147483648:2181038080"
+        ],
+        "memories": [
+            "system.mem_ctrl"
+        ],
+        "mmap_using_noreserve": false,
+        "multi_thread": false,
+        "num_work_ids": 16,
+        "readfile": "",
+        "redirect_paths": [],
+        "shared_backstore": "",
+        "symbolfile": "",
+        "thermal_components": [],
+        "thermal_model": null,
+        "work_begin_ckpt_count": 0,
+        "work_begin_cpu_id_exit": -1,
+        "work_begin_exit_count": 0,
+        "work_cpus_ckpt_count": 0,
+        "work_end_ckpt_count": 0,
+        "work_end_exit_count": 0,
+        "work_item_id": -1,
+        "workload": {
+            "type": "RiscvBareMetal",
+            "cxx_class": "gem5::RiscvISA::BareMetal",
+            "name": "workload",
+            "path": "system.workload",
+            "auto_reset_vect": true,
+            "bare_metal": true,
+            "bootloader": "/home/huyhuynh/Documents/workspace/Gem5xCVA6/step1_baseline/benchmarks/build/bm10_l2_heavy_4cores.elf",
+            "eventq_index": 0,
+            "remote_gdb_port": "#7000",
+            "reset_vect": 0,
+            "semihosting": null,
+            "wait_for_remote_gdb": false
+        },
+        "clk_domain": {
+            "type": "SrcClockDomain",
+            "cxx_class": "gem5::SrcClockDomain",
+            "name": "clk_domain",
+            "path": "system.clk_domain",
+            "clock": [
+                1000
+            ],
+            "domain_id": -1,
+            "eventq_index": 0,
+            "init_perf_level": 0,
+            "voltage_domain": {
+                "type": "VoltageDomain",
+                "cxx_class": "gem5::VoltageDomain",
+                "name": "voltage_domain",
+                "path": "system.clk_domain.voltage_domain",
+                "eventq_index": 0,
+                "voltage": [
+                    1.0
+                ]
+            }
+        },
+        "cpu": [
+            {
+                "type": "BaseTimingSimpleCPU",
+                "cxx_class": "gem5::TimingSimpleCPU",
+                "name": "cpu0",
+                "path": "system.cpu0",
+                "branchPred": null,
+                "checker": null,
+                "clk_domain": "system.clk_domain",
+                "cpu_id": 0,
+                "decoder": [
+                    {
+                        "type": "RiscvDecoder",
+                        "cxx_class": "gem5::RiscvISA::Decoder",
+                        "name": "decoder",
+                        "path": "system.cpu0.decoder",
+                        "eventq_index": 0,
+                        "isa": "system.cpu0.isa"
+                    }
+                ],
+                "do_checkpoint_insts": true,
+                "do_statistics_insts": true,
+                "eventq_index": 0,
+                "function_trace": false,
+                "function_trace_start": 0,
+                "interrupts": [
+                    {
+                        "type": "RiscvInterrupts",
+                        "cxx_class": "gem5::RiscvISA::Interrupts",
+                        "name": "interrupts",
+                        "path": "system.cpu0.interrupts",
+                        "eventq_index": 0,
+                        "local_interrupt_ids": [],
+                        "nmi_cause": 0
+                    }
+                ],
+                "isa": [
+                    {
+                        "type": "RiscvISA",
+                        "cxx_class": "gem5::RiscvISA::ISA",
+                        "name": "isa",
+                        "path": "system.cpu0.isa",
+                        "elen": 64,
+                        "eventq_index": 0,
+                        "extra_extensions": [
+                            "Zbc",
+                            "Zbkb",
+                            "Zbkc",
+                            "Zbkx",
+                            "Zfbfmin",
+                            "Zfh",
+                            "Zknd",
+                            "Zkne",
+                            "Zknh",
+                            "Zksed",
+                            "Zksh",
+                            "Zvbc",
+                            "Zvfbfmin",
+                            "Zvfbfwma",
+                            "Zvfh"
+                        ],
+                        "privilege_mode_set": "MSU",
+                        "reported_extensions": [],
+                        "riscv_profile": "RVA23S64",
+                        "vlen": 256,
+                        "wfi_resume_on_pending": false
+                    }
+                ],
+                "max_insts_all_threads": 0,
+                "max_insts_any_thread": 0,
+                "mmu": {
+                    "type": "RiscvMMU",
+                    "cxx_class": "gem5::RiscvISA::MMU",
+                    "name": "mmu",
+                    "path": "system.cpu0.mmu",
+                    "dtb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "dtb",
+                        "path": "system.cpu0.mmu.dtb",
+                        "entry_type": "data",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu0.mmu.pma_checker",
+                        "pmp": "system.cpu0.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu0.mmu.dtb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu0.mmu.pma_checker",
+                            "pmp": "system.cpu0.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu0.mmu.dtb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[1]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "eventq_index": 0,
+                    "itb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "itb",
+                        "path": "system.cpu0.mmu.itb",
+                        "entry_type": "instruction",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu0.mmu.pma_checker",
+                        "pmp": "system.cpu0.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu0.mmu.itb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu0.mmu.pma_checker",
+                            "pmp": "system.cpu0.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu0.mmu.itb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[0]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "pma_checker": {
+                        "type": "PMAChecker",
+                        "cxx_class": "gem5::RiscvISA::PMAChecker",
+                        "name": "pma_checker",
+                        "path": "system.cpu0.mmu.pma_checker",
+                        "eventq_index": 0,
+                        "misaligned": [],
+                        "uncacheable": []
+                    },
+                    "pmp": {
+                        "type": "PMP",
+                        "cxx_class": "gem5::RiscvISA::PMP",
+                        "name": "pmp",
+                        "path": "system.cpu0.mmu.pmp",
+                        "eventq_index": 0,
+                        "pmp_entries": 16
+                    }
+                },
+                "numThreads": 1,
+                "power_gating_on_idle": false,
+                "power_model": [],
+                "power_state": {
+                    "type": "PowerState",
+                    "cxx_class": "gem5::PowerState",
+                    "name": "power_state",
+                    "path": "system.cpu0.power_state",
+                    "clk_gate_bins": 20,
+                    "clk_gate_max": 1000000000000,
+                    "clk_gate_min": 1000,
+                    "default_state": "UNDEFINED",
+                    "eventq_index": 0,
+                    "leaders": [],
+                    "possible_states": [
+                        "ON",
+                        "CLK_GATED",
+                        "OFF"
+                    ]
+                },
+                "progress_interval": 0,
+                "pwr_gating_latency": 300,
+                "simpoint_start_insts": [],
+                "socket_id": 0,
+                "switched_out": false,
+                "syscallRetryLatency": 10000,
+                "system": "system",
+                "tracer": {
+                    "type": "ExeTracer",
+                    "cxx_class": "gem5::trace::ExeTracer",
+                    "name": "tracer",
+                    "path": "system.cpu0.tracer",
+                    "disassembler": {
+                        "type": "InstDisassembler",
+                        "cxx_class": "gem5::trace::InstDisassembler",
+                        "name": "disassembler",
+                        "path": "system.cpu0.tracer.disassembler",
+                        "eventq_index": 0
+                    },
+                    "eventq_index": 0
+                },
+                "workload": [],
+                "core_timing": {
+                    "type": "Cva6CoreTiming",
+                    "cxx_class": "gem5::Cva6CoreTiming",
+                    "name": "core_timing",
+                    "path": "system.cpu0.core_timing",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 0,
+                    "eventq_index": 0,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu0.core_timing.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu0.icache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.cpu0.icache.cpu_side",
+                        "is_source": "True"
+                    }
+                },
+                "dcache": {
+                    "type": "Cva6L1DCache",
+                    "cxx_class": "gem5::Cva6L1DCache",
+                    "name": "dcache",
+                    "path": "system.cpu0.dcache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 0,
+                    "eventq_index": 0,
+                    "hit_latency": 1,
+                    "line_bytes": 64,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu0.dcache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 8,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu0.dcache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.data_ports[0]",
+                        "is_source": "True"
+                    }
+                },
+                "icache": {
+                    "type": "Cva6L1ICache",
+                    "cxx_class": "gem5::Cva6L1ICache",
+                    "name": "icache",
+                    "path": "system.cpu0.icache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 0,
+                    "eventq_index": 0,
+                    "line_bytes": 64,
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu0.icache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 4,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu0.core_timing.mem_side",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.inst_ports[0]",
+                        "is_source": "True"
+                    }
+                },
+                "dcache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu0.dcache.cpu_side",
+                    "is_source": "True"
+                },
+                "icache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu0.core_timing.cpu_side",
+                    "is_source": "True"
+                }
+            },
+            {
+                "type": "BaseTimingSimpleCPU",
+                "cxx_class": "gem5::TimingSimpleCPU",
+                "name": "cpu1",
+                "path": "system.cpu1",
+                "branchPred": null,
+                "checker": null,
+                "clk_domain": "system.clk_domain",
+                "cpu_id": 1,
+                "decoder": [
+                    {
+                        "type": "RiscvDecoder",
+                        "cxx_class": "gem5::RiscvISA::Decoder",
+                        "name": "decoder",
+                        "path": "system.cpu1.decoder",
+                        "eventq_index": 0,
+                        "isa": "system.cpu1.isa"
+                    }
+                ],
+                "do_checkpoint_insts": true,
+                "do_statistics_insts": true,
+                "eventq_index": 0,
+                "function_trace": false,
+                "function_trace_start": 0,
+                "interrupts": [
+                    {
+                        "type": "RiscvInterrupts",
+                        "cxx_class": "gem5::RiscvISA::Interrupts",
+                        "name": "interrupts",
+                        "path": "system.cpu1.interrupts",
+                        "eventq_index": 0,
+                        "local_interrupt_ids": [],
+                        "nmi_cause": 0
+                    }
+                ],
+                "isa": [
+                    {
+                        "type": "RiscvISA",
+                        "cxx_class": "gem5::RiscvISA::ISA",
+                        "name": "isa",
+                        "path": "system.cpu1.isa",
+                        "elen": 64,
+                        "eventq_index": 0,
+                        "extra_extensions": [
+                            "Zbc",
+                            "Zbkb",
+                            "Zbkc",
+                            "Zbkx",
+                            "Zfbfmin",
+                            "Zfh",
+                            "Zknd",
+                            "Zkne",
+                            "Zknh",
+                            "Zksed",
+                            "Zksh",
+                            "Zvbc",
+                            "Zvfbfmin",
+                            "Zvfbfwma",
+                            "Zvfh"
+                        ],
+                        "privilege_mode_set": "MSU",
+                        "reported_extensions": [],
+                        "riscv_profile": "RVA23S64",
+                        "vlen": 256,
+                        "wfi_resume_on_pending": false
+                    }
+                ],
+                "max_insts_all_threads": 0,
+                "max_insts_any_thread": 0,
+                "mmu": {
+                    "type": "RiscvMMU",
+                    "cxx_class": "gem5::RiscvISA::MMU",
+                    "name": "mmu",
+                    "path": "system.cpu1.mmu",
+                    "dtb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "dtb",
+                        "path": "system.cpu1.mmu.dtb",
+                        "entry_type": "data",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu1.mmu.pma_checker",
+                        "pmp": "system.cpu1.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu1.mmu.dtb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu1.mmu.pma_checker",
+                            "pmp": "system.cpu1.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu1.mmu.dtb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[3]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "eventq_index": 0,
+                    "itb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "itb",
+                        "path": "system.cpu1.mmu.itb",
+                        "entry_type": "instruction",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu1.mmu.pma_checker",
+                        "pmp": "system.cpu1.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu1.mmu.itb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu1.mmu.pma_checker",
+                            "pmp": "system.cpu1.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu1.mmu.itb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[2]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "pma_checker": {
+                        "type": "PMAChecker",
+                        "cxx_class": "gem5::RiscvISA::PMAChecker",
+                        "name": "pma_checker",
+                        "path": "system.cpu1.mmu.pma_checker",
+                        "eventq_index": 0,
+                        "misaligned": [],
+                        "uncacheable": []
+                    },
+                    "pmp": {
+                        "type": "PMP",
+                        "cxx_class": "gem5::RiscvISA::PMP",
+                        "name": "pmp",
+                        "path": "system.cpu1.mmu.pmp",
+                        "eventq_index": 0,
+                        "pmp_entries": 16
+                    }
+                },
+                "numThreads": 1,
+                "power_gating_on_idle": false,
+                "power_model": [],
+                "power_state": {
+                    "type": "PowerState",
+                    "cxx_class": "gem5::PowerState",
+                    "name": "power_state",
+                    "path": "system.cpu1.power_state",
+                    "clk_gate_bins": 20,
+                    "clk_gate_max": 1000000000000,
+                    "clk_gate_min": 1000,
+                    "default_state": "UNDEFINED",
+                    "eventq_index": 0,
+                    "leaders": [],
+                    "possible_states": [
+                        "ON",
+                        "CLK_GATED",
+                        "OFF"
+                    ]
+                },
+                "progress_interval": 0,
+                "pwr_gating_latency": 300,
+                "simpoint_start_insts": [],
+                "socket_id": 0,
+                "switched_out": false,
+                "syscallRetryLatency": 10000,
+                "system": "system",
+                "tracer": {
+                    "type": "ExeTracer",
+                    "cxx_class": "gem5::trace::ExeTracer",
+                    "name": "tracer",
+                    "path": "system.cpu1.tracer",
+                    "disassembler": {
+                        "type": "InstDisassembler",
+                        "cxx_class": "gem5::trace::InstDisassembler",
+                        "name": "disassembler",
+                        "path": "system.cpu1.tracer.disassembler",
+                        "eventq_index": 0
+                    },
+                    "eventq_index": 0
+                },
+                "workload": [],
+                "core_timing": {
+                    "type": "Cva6CoreTiming",
+                    "cxx_class": "gem5::Cva6CoreTiming",
+                    "name": "core_timing",
+                    "path": "system.cpu1.core_timing",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 1,
+                    "eventq_index": 0,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu1.core_timing.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu1.icache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.cpu1.icache.cpu_side",
+                        "is_source": "True"
+                    }
+                },
+                "dcache": {
+                    "type": "Cva6L1DCache",
+                    "cxx_class": "gem5::Cva6L1DCache",
+                    "name": "dcache",
+                    "path": "system.cpu1.dcache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 1,
+                    "eventq_index": 0,
+                    "hit_latency": 1,
+                    "line_bytes": 64,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu1.dcache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 8,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu1.dcache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.data_ports[1]",
+                        "is_source": "True"
+                    }
+                },
+                "icache": {
+                    "type": "Cva6L1ICache",
+                    "cxx_class": "gem5::Cva6L1ICache",
+                    "name": "icache",
+                    "path": "system.cpu1.icache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 1,
+                    "eventq_index": 0,
+                    "line_bytes": 64,
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu1.icache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 4,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu1.core_timing.mem_side",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.inst_ports[1]",
+                        "is_source": "True"
+                    }
+                },
+                "dcache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu1.dcache.cpu_side",
+                    "is_source": "True"
+                },
+                "icache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu1.core_timing.cpu_side",
+                    "is_source": "True"
+                }
+            },
+            {
+                "type": "BaseTimingSimpleCPU",
+                "cxx_class": "gem5::TimingSimpleCPU",
+                "name": "cpu2",
+                "path": "system.cpu2",
+                "branchPred": null,
+                "checker": null,
+                "clk_domain": "system.clk_domain",
+                "cpu_id": 2,
+                "decoder": [
+                    {
+                        "type": "RiscvDecoder",
+                        "cxx_class": "gem5::RiscvISA::Decoder",
+                        "name": "decoder",
+                        "path": "system.cpu2.decoder",
+                        "eventq_index": 0,
+                        "isa": "system.cpu2.isa"
+                    }
+                ],
+                "do_checkpoint_insts": true,
+                "do_statistics_insts": true,
+                "eventq_index": 0,
+                "function_trace": false,
+                "function_trace_start": 0,
+                "interrupts": [
+                    {
+                        "type": "RiscvInterrupts",
+                        "cxx_class": "gem5::RiscvISA::Interrupts",
+                        "name": "interrupts",
+                        "path": "system.cpu2.interrupts",
+                        "eventq_index": 0,
+                        "local_interrupt_ids": [],
+                        "nmi_cause": 0
+                    }
+                ],
+                "isa": [
+                    {
+                        "type": "RiscvISA",
+                        "cxx_class": "gem5::RiscvISA::ISA",
+                        "name": "isa",
+                        "path": "system.cpu2.isa",
+                        "elen": 64,
+                        "eventq_index": 0,
+                        "extra_extensions": [
+                            "Zbc",
+                            "Zbkb",
+                            "Zbkc",
+                            "Zbkx",
+                            "Zfbfmin",
+                            "Zfh",
+                            "Zknd",
+                            "Zkne",
+                            "Zknh",
+                            "Zksed",
+                            "Zksh",
+                            "Zvbc",
+                            "Zvfbfmin",
+                            "Zvfbfwma",
+                            "Zvfh"
+                        ],
+                        "privilege_mode_set": "MSU",
+                        "reported_extensions": [],
+                        "riscv_profile": "RVA23S64",
+                        "vlen": 256,
+                        "wfi_resume_on_pending": false
+                    }
+                ],
+                "max_insts_all_threads": 0,
+                "max_insts_any_thread": 0,
+                "mmu": {
+                    "type": "RiscvMMU",
+                    "cxx_class": "gem5::RiscvISA::MMU",
+                    "name": "mmu",
+                    "path": "system.cpu2.mmu",
+                    "dtb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "dtb",
+                        "path": "system.cpu2.mmu.dtb",
+                        "entry_type": "data",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu2.mmu.pma_checker",
+                        "pmp": "system.cpu2.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu2.mmu.dtb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu2.mmu.pma_checker",
+                            "pmp": "system.cpu2.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu2.mmu.dtb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[5]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "eventq_index": 0,
+                    "itb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "itb",
+                        "path": "system.cpu2.mmu.itb",
+                        "entry_type": "instruction",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu2.mmu.pma_checker",
+                        "pmp": "system.cpu2.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu2.mmu.itb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu2.mmu.pma_checker",
+                            "pmp": "system.cpu2.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu2.mmu.itb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[4]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "pma_checker": {
+                        "type": "PMAChecker",
+                        "cxx_class": "gem5::RiscvISA::PMAChecker",
+                        "name": "pma_checker",
+                        "path": "system.cpu2.mmu.pma_checker",
+                        "eventq_index": 0,
+                        "misaligned": [],
+                        "uncacheable": []
+                    },
+                    "pmp": {
+                        "type": "PMP",
+                        "cxx_class": "gem5::RiscvISA::PMP",
+                        "name": "pmp",
+                        "path": "system.cpu2.mmu.pmp",
+                        "eventq_index": 0,
+                        "pmp_entries": 16
+                    }
+                },
+                "numThreads": 1,
+                "power_gating_on_idle": false,
+                "power_model": [],
+                "power_state": {
+                    "type": "PowerState",
+                    "cxx_class": "gem5::PowerState",
+                    "name": "power_state",
+                    "path": "system.cpu2.power_state",
+                    "clk_gate_bins": 20,
+                    "clk_gate_max": 1000000000000,
+                    "clk_gate_min": 1000,
+                    "default_state": "UNDEFINED",
+                    "eventq_index": 0,
+                    "leaders": [],
+                    "possible_states": [
+                        "ON",
+                        "CLK_GATED",
+                        "OFF"
+                    ]
+                },
+                "progress_interval": 0,
+                "pwr_gating_latency": 300,
+                "simpoint_start_insts": [],
+                "socket_id": 0,
+                "switched_out": false,
+                "syscallRetryLatency": 10000,
+                "system": "system",
+                "tracer": {
+                    "type": "ExeTracer",
+                    "cxx_class": "gem5::trace::ExeTracer",
+                    "name": "tracer",
+                    "path": "system.cpu2.tracer",
+                    "disassembler": {
+                        "type": "InstDisassembler",
+                        "cxx_class": "gem5::trace::InstDisassembler",
+                        "name": "disassembler",
+                        "path": "system.cpu2.tracer.disassembler",
+                        "eventq_index": 0
+                    },
+                    "eventq_index": 0
+                },
+                "workload": [],
+                "core_timing": {
+                    "type": "Cva6CoreTiming",
+                    "cxx_class": "gem5::Cva6CoreTiming",
+                    "name": "core_timing",
+                    "path": "system.cpu2.core_timing",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 2,
+                    "eventq_index": 0,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu2.core_timing.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu2.icache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.cpu2.icache.cpu_side",
+                        "is_source": "True"
+                    }
+                },
+                "dcache": {
+                    "type": "Cva6L1DCache",
+                    "cxx_class": "gem5::Cva6L1DCache",
+                    "name": "dcache",
+                    "path": "system.cpu2.dcache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 2,
+                    "eventq_index": 0,
+                    "hit_latency": 1,
+                    "line_bytes": 64,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu2.dcache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 8,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu2.dcache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.data_ports[2]",
+                        "is_source": "True"
+                    }
+                },
+                "icache": {
+                    "type": "Cva6L1ICache",
+                    "cxx_class": "gem5::Cva6L1ICache",
+                    "name": "icache",
+                    "path": "system.cpu2.icache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 2,
+                    "eventq_index": 0,
+                    "line_bytes": 64,
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu2.icache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 4,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu2.core_timing.mem_side",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.inst_ports[2]",
+                        "is_source": "True"
+                    }
+                },
+                "dcache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu2.dcache.cpu_side",
+                    "is_source": "True"
+                },
+                "icache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu2.core_timing.cpu_side",
+                    "is_source": "True"
+                }
+            },
+            {
+                "type": "BaseTimingSimpleCPU",
+                "cxx_class": "gem5::TimingSimpleCPU",
+                "name": "cpu3",
+                "path": "system.cpu3",
+                "branchPred": null,
+                "checker": null,
+                "clk_domain": "system.clk_domain",
+                "cpu_id": 3,
+                "decoder": [
+                    {
+                        "type": "RiscvDecoder",
+                        "cxx_class": "gem5::RiscvISA::Decoder",
+                        "name": "decoder",
+                        "path": "system.cpu3.decoder",
+                        "eventq_index": 0,
+                        "isa": "system.cpu3.isa"
+                    }
+                ],
+                "do_checkpoint_insts": true,
+                "do_statistics_insts": true,
+                "eventq_index": 0,
+                "function_trace": false,
+                "function_trace_start": 0,
+                "interrupts": [
+                    {
+                        "type": "RiscvInterrupts",
+                        "cxx_class": "gem5::RiscvISA::Interrupts",
+                        "name": "interrupts",
+                        "path": "system.cpu3.interrupts",
+                        "eventq_index": 0,
+                        "local_interrupt_ids": [],
+                        "nmi_cause": 0
+                    }
+                ],
+                "isa": [
+                    {
+                        "type": "RiscvISA",
+                        "cxx_class": "gem5::RiscvISA::ISA",
+                        "name": "isa",
+                        "path": "system.cpu3.isa",
+                        "elen": 64,
+                        "eventq_index": 0,
+                        "extra_extensions": [
+                            "Zbc",
+                            "Zbkb",
+                            "Zbkc",
+                            "Zbkx",
+                            "Zfbfmin",
+                            "Zfh",
+                            "Zknd",
+                            "Zkne",
+                            "Zknh",
+                            "Zksed",
+                            "Zksh",
+                            "Zvbc",
+                            "Zvfbfmin",
+                            "Zvfbfwma",
+                            "Zvfh"
+                        ],
+                        "privilege_mode_set": "MSU",
+                        "reported_extensions": [],
+                        "riscv_profile": "RVA23S64",
+                        "vlen": 256,
+                        "wfi_resume_on_pending": false
+                    }
+                ],
+                "max_insts_all_threads": 0,
+                "max_insts_any_thread": 0,
+                "mmu": {
+                    "type": "RiscvMMU",
+                    "cxx_class": "gem5::RiscvISA::MMU",
+                    "name": "mmu",
+                    "path": "system.cpu3.mmu",
+                    "dtb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "dtb",
+                        "path": "system.cpu3.mmu.dtb",
+                        "entry_type": "data",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu3.mmu.pma_checker",
+                        "pmp": "system.cpu3.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu3.mmu.dtb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu3.mmu.pma_checker",
+                            "pmp": "system.cpu3.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu3.mmu.dtb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[7]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "eventq_index": 0,
+                    "itb": {
+                        "type": "RiscvTLB",
+                        "cxx_class": "gem5::RiscvISA::TLB",
+                        "name": "itb",
+                        "path": "system.cpu3.mmu.itb",
+                        "entry_type": "instruction",
+                        "eventq_index": 0,
+                        "next_level": null,
+                        "pma_checker": "system.cpu3.mmu.pma_checker",
+                        "pmp": "system.cpu3.mmu.pmp",
+                        "size": 64,
+                        "walker": {
+                            "type": "RiscvPagetableWalker",
+                            "cxx_class": "gem5::RiscvISA::Walker",
+                            "name": "walker",
+                            "path": "system.cpu3.mmu.itb.walker",
+                            "clk_domain": "system.clk_domain",
+                            "eventq_index": 0,
+                            "num_squash_per_cycle": 4,
+                            "pma_checker": "system.cpu3.mmu.pma_checker",
+                            "pmp": "system.cpu3.mmu.pmp",
+                            "power_model": [],
+                            "power_state": {
+                                "type": "PowerState",
+                                "cxx_class": "gem5::PowerState",
+                                "name": "power_state",
+                                "path": "system.cpu3.mmu.itb.walker.power_state",
+                                "clk_gate_bins": 20,
+                                "clk_gate_max": 1000000000000,
+                                "clk_gate_min": 1000,
+                                "default_state": "UNDEFINED",
+                                "eventq_index": 0,
+                                "leaders": [],
+                                "possible_states": []
+                            },
+                            "system": "system",
+                            "port": {
+                                "role": "GEM5 REQUESTOR",
+                                "peer": "system.membus.cpu_side_ports[6]",
+                                "is_source": "True"
+                            }
+                        }
+                    },
+                    "pma_checker": {
+                        "type": "PMAChecker",
+                        "cxx_class": "gem5::RiscvISA::PMAChecker",
+                        "name": "pma_checker",
+                        "path": "system.cpu3.mmu.pma_checker",
+                        "eventq_index": 0,
+                        "misaligned": [],
+                        "uncacheable": []
+                    },
+                    "pmp": {
+                        "type": "PMP",
+                        "cxx_class": "gem5::RiscvISA::PMP",
+                        "name": "pmp",
+                        "path": "system.cpu3.mmu.pmp",
+                        "eventq_index": 0,
+                        "pmp_entries": 16
+                    }
+                },
+                "numThreads": 1,
+                "power_gating_on_idle": false,
+                "power_model": [],
+                "power_state": {
+                    "type": "PowerState",
+                    "cxx_class": "gem5::PowerState",
+                    "name": "power_state",
+                    "path": "system.cpu3.power_state",
+                    "clk_gate_bins": 20,
+                    "clk_gate_max": 1000000000000,
+                    "clk_gate_min": 1000,
+                    "default_state": "UNDEFINED",
+                    "eventq_index": 0,
+                    "leaders": [],
+                    "possible_states": [
+                        "ON",
+                        "CLK_GATED",
+                        "OFF"
+                    ]
+                },
+                "progress_interval": 0,
+                "pwr_gating_latency": 300,
+                "simpoint_start_insts": [],
+                "socket_id": 0,
+                "switched_out": false,
+                "syscallRetryLatency": 10000,
+                "system": "system",
+                "tracer": {
+                    "type": "ExeTracer",
+                    "cxx_class": "gem5::trace::ExeTracer",
+                    "name": "tracer",
+                    "path": "system.cpu3.tracer",
+                    "disassembler": {
+                        "type": "InstDisassembler",
+                        "cxx_class": "gem5::trace::InstDisassembler",
+                        "name": "disassembler",
+                        "path": "system.cpu3.tracer.disassembler",
+                        "eventq_index": 0
+                    },
+                    "eventq_index": 0
+                },
+                "workload": [],
+                "core_timing": {
+                    "type": "Cva6CoreTiming",
+                    "cxx_class": "gem5::Cva6CoreTiming",
+                    "name": "core_timing",
+                    "path": "system.cpu3.core_timing",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 3,
+                    "eventq_index": 0,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu3.core_timing.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu3.icache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.cpu3.icache.cpu_side",
+                        "is_source": "True"
+                    }
+                },
+                "dcache": {
+                    "type": "Cva6L1DCache",
+                    "cxx_class": "gem5::Cva6L1DCache",
+                    "name": "dcache",
+                    "path": "system.cpu3.dcache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 3,
+                    "eventq_index": 0,
+                    "hit_latency": 1,
+                    "line_bytes": 64,
+                    "monitor": "system.soc_monitor",
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu3.dcache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 8,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu3.dcache_port",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.data_ports[3]",
+                        "is_source": "True"
+                    }
+                },
+                "icache": {
+                    "type": "Cva6L1ICache",
+                    "cxx_class": "gem5::Cva6L1ICache",
+                    "name": "icache",
+                    "path": "system.cpu3.icache",
+                    "clk_domain": "system.clk_domain",
+                    "core_id": 3,
+                    "eventq_index": 0,
+                    "line_bytes": 64,
+                    "power_model": [],
+                    "power_state": {
+                        "type": "PowerState",
+                        "cxx_class": "gem5::PowerState",
+                        "name": "power_state",
+                        "path": "system.cpu3.icache.power_state",
+                        "clk_gate_bins": 20,
+                        "clk_gate_max": 1000000000000,
+                        "clk_gate_min": 1000,
+                        "default_state": "UNDEFINED",
+                        "eventq_index": 0,
+                        "leaders": [],
+                        "possible_states": []
+                    },
+                    "replacement_policy": "round_robin",
+                    "sets": 64,
+                    "system": "system",
+                    "ways": 4,
+                    "cpu_side": {
+                        "role": "GEM5 RESPONDER",
+                        "peer": "system.cpu3.core_timing.mem_side",
+                        "is_source": "False"
+                    },
+                    "mem_side": {
+                        "role": "GEM5 REQUESTOR",
+                        "peer": "system.l2bus.inst_ports[3]",
+                        "is_source": "True"
+                    }
+                },
+                "dcache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu3.dcache.cpu_side",
+                    "is_source": "True"
+                },
+                "icache_port": {
+                    "role": "GEM5 REQUESTOR",
+                    "peer": "system.cpu3.core_timing.cpu_side",
+                    "is_source": "True"
+                }
+            }
+        ],
+        "dvfs_handler": {
+            "type": "DVFSHandler",
+            "cxx_class": "gem5::DVFSHandler",
+            "name": "dvfs_handler",
+            "path": "system.dvfs_handler",
+            "domains": [],
+            "enable": false,
+            "eventq_index": 0,
+            "sys_clk_domain": "system.clk_domain",
+            "transition_latency": 100000000
+        },
+        "l2bus": {
+            "type": "Cva6L2XBar",
+            "cxx_class": "gem5::Cva6L2XBar",
+            "name": "l2bus",
+            "path": "system.l2bus",
+            "clk_domain": "system.clk_domain",
+            "eventq_index": 0,
+            "num_cores": 4,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.l2bus.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "data_ports": {
+                "role": "GEM5 RESPONDER",
+                "peer": [
+                    "system.cpu0.dcache.mem_side",
+                    "system.cpu1.dcache.mem_side",
+                    "system.cpu2.dcache.mem_side",
+                    "system.cpu3.dcache.mem_side"
+                ],
+                "is_source": "False"
+            },
+            "inst_ports": {
+                "role": "GEM5 RESPONDER",
+                "peer": [
+                    "system.cpu0.icache.mem_side",
+                    "system.cpu1.icache.mem_side",
+                    "system.cpu2.icache.mem_side",
+                    "system.cpu3.icache.mem_side"
+                ],
+                "is_source": "False"
+            },
+            "mem_side": {
+                "role": "GEM5 REQUESTOR",
+                "peer": "system.l2cache.cpu_side",
+                "is_source": "True"
+            }
+        },
+        "l2cache": {
+            "type": "Cva6SharedL2",
+            "cxx_class": "gem5::Cva6SharedL2",
+            "name": "l2cache",
+            "path": "system.l2cache",
+            "clk_domain": "system.clk_domain",
+            "dram_miss_latency": 28,
+            "dram_wb_latency": 10,
+            "eventq_index": 0,
+            "hit_latency": 4,
+            "line_bytes": 64,
+            "monitor": "system.soc_monitor",
+            "num_cores": 4,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.l2cache.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "replacement_policy": "fifo",
+            "sets": 512,
+            "system": "system",
+            "way_mask": 65535,
+            "ways": 16,
+            "cpu_side": {
+                "role": "GEM5 RESPONDER",
+                "peer": "system.l2bus.mem_side",
+                "is_source": "False"
+            },
+            "mem_side": {
+                "role": "GEM5 REQUESTOR",
+                "peer": "system.membus.cpu_side_ports[8]",
+                "is_source": "True"
+            }
+        },
+        "mem_ctrl": {
+            "type": "SimpleMemory",
+            "cxx_class": "gem5::memory::SimpleMemory",
+            "name": "mem_ctrl",
+            "path": "system.mem_ctrl",
+            "bandwidth": "73.000000",
+            "clk_domain": "system.clk_domain",
+            "collect_stats": true,
+            "conf_table_reported": true,
+            "enable_backdoor": true,
+            "eventq_index": 0,
+            "image_file": "",
+            "in_addr_map": true,
+            "kvm_map": true,
+            "latency": 30000,
+            "latency_dist": "None",
+            "latency_dist_param": 0,
+            "null": false,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.mem_ctrl.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "range": "2147483648:2181038080",
+            "writeable": true,
+            "port": {
+                "role": "GEM5 RESPONDER",
+                "peer": "system.membus.mem_side_ports[0]",
+                "is_source": "False"
+            }
+        },
+        "membus": {
+            "type": "CoherentXBar",
+            "cxx_class": "gem5::CoherentXBar",
+            "name": "membus",
+            "path": "system.membus",
+            "clk_domain": "system.clk_domain",
+            "enable_backdoor": true,
+            "eventq_index": 0,
+            "forward_latency": 4,
+            "frontend_latency": 3,
+            "header_latency": 1,
+            "max_outstanding_snoops": 512,
+            "max_routing_table_size": 512,
+            "point_of_coherency": true,
+            "point_of_unification": true,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.membus.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "response_latency": 2,
+            "snoop_filter": {
+                "type": "SnoopFilter",
+                "cxx_class": "gem5::SnoopFilter",
+                "name": "snoop_filter",
+                "path": "system.membus.snoop_filter",
+                "eventq_index": 0,
+                "lookup_latency": 1,
+                "max_capacity": 8388608,
+                "system": "system"
+            },
+            "snoop_response_latency": 4,
+            "system": "system",
+            "use_default_range": false,
+            "width": 16,
+            "cpu_side_ports": {
+                "role": "GEM5 RESPONDER",
+                "peer": [
+                    "system.cpu0.mmu.itb.walker.port",
+                    "system.cpu0.mmu.dtb.walker.port",
+                    "system.cpu1.mmu.itb.walker.port",
+                    "system.cpu1.mmu.dtb.walker.port",
+                    "system.cpu2.mmu.itb.walker.port",
+                    "system.cpu2.mmu.dtb.walker.port",
+                    "system.cpu3.mmu.itb.walker.port",
+                    "system.cpu3.mmu.dtb.walker.port",
+                    "system.l2cache.mem_side",
+                    "system.system_port"
+                ],
+                "is_source": "False"
+            },
+            "mem_side_ports": {
+                "role": "GEM5 REQUESTOR",
+                "peer": [
+                    "system.mem_ctrl.port"
+                ],
+                "is_source": "True"
+            }
+        },
+        "soc_monitor": {
+            "type": "Cva6SocMonitor",
+            "cxx_class": "gem5::Cva6SocMonitor",
+            "name": "soc_monitor",
+            "path": "system.soc_monitor",
+            "bench_name": "bm10_l2_heavy_4cores.elf",
+            "boot_ready_addr": 2147516416,
+            "clk_domain": "system.clk_domain",
+            "eventq_index": 0,
+            "max_cycles": 25000000,
+            "num_cores": 4,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.soc_monitor.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "system": "system",
+            "tohost_addr": 2147487744
+        },
+        "system_port": {
+            "role": "GEM5 REQUESTOR",
+            "peer": "system.membus.cpu_side_ports[9]",
+            "is_source": "True"
+        }
+    }
+}

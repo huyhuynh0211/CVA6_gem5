@@ -1,0 +1,18 @@
+# Gem5xCVA6 - RTL-faithful CVA6 4-core cluster blocks. Installed into
+# gem5/src/cva6_rtl by step2_gem5_model/src/apply_cva6_rtl_patch.py; gem5's
+# src/SConscript picks up every SConscript below src/ automatically.
+
+Import('*')
+
+SimObject('Cva6Rtl.py', sim_objects=[
+    'Cva6SocMonitor', 'Cva6CoreTiming', 'Cva6L1ICache', 'Cva6L1DCache',
+    'Cva6L2XBar', 'Cva6SharedL2'])
+
+Source('cva6_rtl_model.cc')
+Source('cva6_soc_monitor.cc')
+Source('cva6_core_timing.cc')
+Source('cva6_l1_cache.cc')
+Source('cva6_l2_xbar.cc')
+Source('cva6_shared_l2.cc')
+
+DebugFlag('Cva6Rtl', "Gem5xCVA6 RTL-faithful cluster blocks")
