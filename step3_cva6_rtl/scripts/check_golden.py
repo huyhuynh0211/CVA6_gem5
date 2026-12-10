@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-Compare step-3 RTL logs (CSV_LINE of tb/sim_main_ws.cpp) with a golden CSV of
-./spec section 7 (step3_cva6_rtl/golden/*.csv, produced by the gem5 model).
+Compare step-3 RTL logs (CSV_LINE of tb/sim_main_ws.cpp) with a golden reference:
+  - a golden CSV of ./spec.md section 7 (step3_cva6_rtl/golden/*.csv), or
+  - a directory of gem5 logs (WS_CSV_LINE of Cva6SocMonitor), e.g.
+    step2_gem5_model/results_ws_noclear/gem5/atd_stream2
 
   python3 step3_cva6_rtl/scripts/check_golden.py \
-      --logs step3_cva6_rtl/results/logs_l1r1_l2r1_s2 \
+      --logs step3_cva6_rtl/results/logs_stageC \
       --golden step3_cva6_rtl/golden/stageC_final_drrip_atd_stream2.csv
 
 Every one of the 24 fields must be numerically equal (checksum as hex).
-Exit code 0 only if all benchmarks of the golden file match.
+Exit code 0 only if all benchmarks of the golden reference match.
 """
 
 import argparse
@@ -30,22 +32,37 @@ def same(a, b, key):
     return abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(b)))
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--logs", required=True, help="directory with <bm>*.log")
-    ap.add_argument("--golden", required=True)
-    a = ap.parse_args()
+def bench_name(path):
+    bm = os.path.basename(path)
+    return bm[:-4] if bm.endswith(".elf") else bm
 
-    gold = {r["benchmark"]: r for r in csv.DictReader(open(a.golden))}
-    got = {}
-    for path in glob.glob(os.path.join(a.logs, "*.log")):
+
+def read_logs(directory, prefix):
+    """{benchmark: {field: value}} from the '<prefix>,' lines of *.log files."""
+    out = {}
+    for path in glob.glob(os.path.join(directory, "*.log")):
         with open(path, errors="ignore") as f:
             for ln in f:
-                if ln.startswith("CSV_LINE,"):
+                if ln.startswith(prefix + ","):
                     v = ln.strip().split(",")[1:]
-                    bm = os.path.basename(v[0])
-                    bm = bm[:-4] if bm.endswith(".elf") else bm
-                    got[bm] = dict(zip(FIELDS, v[1:]))
+                    out[bench_name(v[0])] = dict(zip(FIELDS, v[1:]))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--logs", required=True, help="directory with RTL <bm>*.log")
+    ap.add_argument("--golden", required=True,
+                    help="golden CSV, or a directory of gem5 logs (WS_CSV_LINE)")
+    a = ap.parse_args()
+
+    if os.path.isdir(a.golden):
+        gold = read_logs(a.golden, "WS_CSV_LINE")
+    else:
+        gold = {r["benchmark"]: r for r in csv.DictReader(open(a.golden))}
+    if not gold:
+        sys.exit(f"no golden data in {a.golden}")
+    got = read_logs(a.logs, "CSV_LINE")
 
     ok = 0
     print(f"{'benchmark':26s} result")
@@ -60,7 +77,7 @@ def main():
         else:
             shown = ", ".join(f"{k} rtl={got[bm][k]} golden={gold[bm][k]}" for k in diff[:4])
             print(f"{bm:26s} DIFF {len(diff)}/{len(FIELDS)}: {shown}")
-    print(f"\n{ok}/{len(gold)} benchmarks identical to {os.path.basename(a.golden)}")
+    print(f"\n{ok}/{len(gold)} benchmarks identical to {a.golden}")
     sys.exit(0 if ok == len(gold) else 1)
 
 
