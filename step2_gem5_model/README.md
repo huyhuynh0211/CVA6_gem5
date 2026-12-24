@@ -40,3 +40,15 @@ python3 step2_gem5_model/src/apply_cva6_rtl_patch.py
 (cd gem5 && ../.venv/bin/scons build/RISCV/gem5.fast -j$(nproc))
 WAYS=16 bash step2_gem5_model/scripts/run_step2_rtl_baseline.sh
 ```
+
+## Real CVA6 cluster (2026-12-23)
+
+The same flow with `--core cva6` models the four real `cva6.sv` cores of
+`step1_baseline/cva6_real/` and `step3_cva6_rtl/cva6_real/` instead of the core
+tile (`src/cva6_rtl/cva6_real_model.*`, `cva6_real_cluster.*`). Accuracy and limits:
+"Real CVA6 cluster" in `README_rtl_baseline.md`.
+
+```bash
+bash step2_gem5_model/scripts/run_step2_cva6.sh                    # after the rebuild above
+ENGINE=selftest bash step2_gem5_model/scripts/run_step2_cva6.sh    # without gem5
+```

@@ -3,13 +3,13 @@ set -euo pipefail
 
 # Gem5xCVA6 - Step 2 sweep on the RTL-faithful gem5 baseline:
 #   static L2 ways x L1 replacement x L2 replacement x 12 benchmarks.
-# Logs: results_sweep/<engine>/w<W>/<L1>__<L2>/<bm>.log (CSV_LINE as the RTL)
+# Logs: results_sweep/noclear/<engine>/w<W>/<L1>__<L2>/<bm>.log (CSV_LINE as the RTL)
 # then scripts/summarize_sweep.py picks the best configurations.
 #
 #   bash step2_gem5_model/scripts/sweep_step2_rtl.sh                 # gem5, full sweep
 #   ENGINE=selftest bash step2_gem5_model/scripts/sweep_step2_rtl.sh # same models, no gem5
 #   WAYS_LIST="16 8" L1_LIST="round_robin" L2_LIST="fifo lru srrip" JOBS=8 bash ...
-#   SEED=3 ...   re-seeds random/brrip/drrip (results_sweep/<engine>_seed3)
+#   SEED=3 ...   re-seeds random/brrip/drrip (results_sweep/noclear/<engine>_seed3)
 #   CONFIGS="16:random:brrip 8:round_robin:srrip" ...  explicit list instead of
 #                the WAYS_LIST x L1_LIST x L2_LIST product (e.g. a seed check)
 #
@@ -23,11 +23,11 @@ ROOT_DIR="$(cd "${STEP2_DIR}/.." && pwd)"
 ENGINE="${ENGINE:-gem5}"
 GEM5_BIN="${GEM5_BIN:-${ROOT_DIR}/gem5/build/RISCV/gem5.fast}"
 CONFIG="${STEP2_DIR}/configs/cva6_4core_rtl_baseline.py"
-BENCH_DIR="${ROOT_DIR}/step1_baseline/benchmarks/build"
+BENCH_DIR="${ROOT_DIR}/step1_baseline/benchmarks/build_noclear"
 SEED="${SEED:-0}"
 SUFFIX=""
 [[ "${SEED}" == 0 ]] || SUFFIX="_seed${SEED}"
-OUT="${OUT:-${STEP2_DIR}/results_sweep/${ENGINE}${SUFFIX}}"
+OUT="${OUT:-${STEP2_DIR}/results_sweep/noclear/${ENGINE}${SUFFIX}}"
 JOBS="${JOBS:-$(nproc)}"
 ALL_REPL="round_robin fifo lru tree_plru nru srrip brrip drrip random"
 WAYS_LIST="${WAYS_LIST:-16 12 8 4 2}"
@@ -49,7 +49,7 @@ case "${ENGINE}" in
     SELFTEST_BIN="${OUT}/cva6_rtl_selftest"
     mkdir -p "${OUT}"
     g++ -O2 -std=c++17 -I"${SRC}" "${SRC}/selftest/cva6_rtl_selftest.cpp" \
-        "${SRC}/cva6_rtl_model.cc" -o "${SELFTEST_BIN}" ;;
+        "${SRC}/cva6_rtl_model.cc" "${SRC}/cva6_real_model.cc" -o "${SELFTEST_BIN}" ;;
   *) echo "[ERROR] ENGINE must be gem5 or selftest"; exit 1 ;;
 esac
 

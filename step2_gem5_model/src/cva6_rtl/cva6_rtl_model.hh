@@ -25,6 +25,7 @@
 #define GEM5XCVA6_CVA6_RTL_MODEL_HH
 
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <string>
 #include <utility>
@@ -39,6 +40,7 @@ constexpr Tick TICK_NEVER = ~0ULL;
 // gem5 event priorities (sim/eventq.hh: Default_Pri = 0, CPU_Tick_Pri = 50).
 // Lower value = processed first within the same tick.
 constexpr int PRI_DEFAULT = 0;
+constexpr int PRI_L2_FILL = -1;     // L2 fill start: first event of a cycle
 constexpr int PRI_L2_ARBITER = 51;   // after every CPU / L1 event of a cycle
 constexpr int PRI_MEM_COMMIT = 52;   // + core id: writes of a cycle, core order
 
@@ -295,6 +297,9 @@ class L2ArbiterModel
   public:
     /** Forward the held request of 'core' to the L2 (now). */
     using GrantFn = std::function<void(unsigned core)>;
+    /** Asked in a cycle with a grant candidate; true = the L2 port is taken
+     *  by the flush engine (no grant, nothing changes, retry next cycle). */
+    using GateFn = std::function<bool()>;
 
     L2ArbiterModel(Kernel &k, Tick period, unsigned num_cores,
                    GrantFn grant);
@@ -303,16 +308,22 @@ class L2ArbiterModel
     void request(unsigned core);
     /** Core whose request is being forwarded (inside GrantFn), else -1. */
     int currentGrant() const { return current; }
+    /** L2 internal port arbiter (cva6_4core_soc_ws_top: arb_req_valid =
+     *  arb_cand_valid && !l2_flush_take). Without a gate: step-1 behaviour. */
+    void setGate(GateFn g) { gate = std::move(g); }
 
     uint64_t grants(unsigned core) const { return grantCount[core]; }
     uint64_t busyCycles() const { return busy; }
     uint64_t conflictCycles() const { return conflicts; }
+    /** Cycles with a candidate whose grant the gate blocked. */
+    uint64_t blockedCycles() const { return blocked; }
 
   private:
     Kernel &kernel;
     Tick period;
     unsigned numCores;
     GrantFn grant;
+    GateFn gate;
     std::vector<bool> pending;
     std::vector<Tick> eligible;
     std::vector<uint64_t> grantCount;
@@ -320,7 +331,7 @@ class L2ArbiterModel
     int current = -1;
     Tick armedAt = TICK_NEVER;
     uint64_t armedGen = 0;
-    uint64_t busy = 0, conflicts = 0;
+    uint64_t busy = 0, conflicts = 0, blocked = 0;
 
     void arm(Tick when);
     void run(uint64_t gen);
@@ -359,6 +370,26 @@ class L2ArbiterModel
  *                    histogram and computes clairvoyant schedules for ORACLE
  *                    (minimum energy with an estimated slowdown <= budget per
  *                    epoch), one per assumed miss penalty (2, 8, 28 cycles).
+ *  FOOTPRINT_GUARD - starts with fgStartWays ways powered and wakes fgStep
+ *                    more after fgGrowT fills that had to evict a valid line
+ *                    while gated ways exist (l2_way_shutdown_ctrl WS_POLICY
+ *                    1). A way that never held data costs no miss while it is
+ *                    off, and a way that holds data is never gated: no flush,
+ *                    no refill. The ATD is not used.
+ *  SEG_GUARD       - (L2_MODEL 1, RTL WS_POLICY 2) power state per way-segment:
+ *                    every way is cut into sgSegs groups of sets, reset with
+ *                    sgStart ways on. A segment gets one more way only when a
+ *                    miss is granted whose set has no free enabled way left;
+ *                    the wakeup (6 cycles) is hidden by the DRAM latency, and
+ *                    a fill waits rather than evict while its segment can
+ *                    still grow: the contents stay those of the always-on L2.
+ *                    Retention sleep: a segment not accessed for sgSleepIdle
+ *                    cycles drops to the retention voltage (contents kept);
+ *                    its next access takes sgSleepWake cycles longer. The
+ *                    last sgSleepNext sets of a segment also wake the next
+ *                    one (streams), and a segment falls asleep only while
+ *                    the delay budget (one cycle per 2^sgSleepShift cycles)
+ *                    is not used up.
  *  ORACLE          - applies such a schedule (+ an optional margin of ways);
  *                    the oracle of a benchmark is the best variant that really
  *                    stays within the slowdown budget (summarize_ws.py).
@@ -368,11 +399,18 @@ class L2ArbiterModel
  * way + background flush (16 sets per cycle, 32 cycles, chained per way),
  * power gate when done; wakeup = power on, 6 cycles during which every L2
  * response takes +6 cycles, then enable.
+ *
+ * Flush engine and L2 port (WsConfig::portArb .. flushStarveK): a flush slot
+ * either scans flushSets sets of the way (512 / flushSets scan slots) or is
+ * one of flushWbCycles slots per dirty line found by the previous scan. With
+ * portArb = 0 the engine runs one slot every cycle beside the demand stream;
+ * with portArb = 1 the tag/data port is shared: demand wins unless the flush
+ * has lost the port flushStarveK cycles in a row, then the grant waits.
  */
 enum class WsPolicy
 {
     NONE, STATIC, ATD_DIRTY_AWARE, SELECTIVE_WAYS, WAY_UTIL, ATD_EDP,
-    PROFILE, ORACLE
+    PROFILE, ORACLE, FOOTPRINT_GUARD, SEG_GUARD
 };
 
 bool parseWsPolicy(const std::string &name, WsPolicy &out);
@@ -399,6 +437,25 @@ struct WsConfig
     unsigned missPenalty = 28;       // cycles per extra L2 miss (DRAM_MISS_LAT)
     std::vector<unsigned> schedule;  // oracle: ways of profiled epoch 1, 2..
     unsigned scheduleMargin = 0;     // oracle: extra ways on top of it
+    // footprint_guard
+    unsigned fgStartWays = 2;        // FG_START_WAYS: ways on after reset
+    unsigned fgStep = 1;             // FG_STEP: ways woken at once
+    unsigned fgGrowT = 1;            // FG_GROW_T: conflict evictions per wakeup
+    // seg_guard
+    unsigned sgSegs = 32;            // SG_SEGS: set segments per way (1..64)
+    unsigned sgStart = 0;            // SG_START: ways on per segment after reset
+    unsigned sgSleepIdle = 256;      // SG_SLEEP_IDLE: idle cycles before sleep (0: never)
+    unsigned sgSleepWake = 2;        // SG_SLEEP_WAKE: extra cycles of the waking access (1..6)
+    unsigned sgSleepNext = 4;        // SG_SLEEP_NEXT: last sets of a segment that wake the next one
+    unsigned sgSleepShift = 8;       // SG_SLEEP_SHIFT: 1 delay cycle allowed per 2^n cycles (0: no limit)
+    double sgSleepRatio = 0.5;       // leakage asleep / awake (retention voltage)
+    // L2 internal port arbiter, demand <-> flush (cva6_shared_l2_16way_ws.sv
+    // PORT_ARB / FLUSH_SETS / FLUSH_WB_CYCLES / FLUSH_STARVE_K); the defaults
+    // give the earlier behaviour (flush in parallel, 16 sets per cycle)
+    unsigned portArb = 0;            // 0 = flush beside demand, 1 = one port
+    unsigned flushSets = 16;         // sets scanned per flush slot (1..16)
+    unsigned flushWbCycles = 0;      // port cycles per dirty line (0..15)
+    unsigned flushStarveK = 16;      // blocked cycles before a forced flush
 };
 
 struct WsCounters
@@ -406,6 +463,15 @@ struct WsCounters
     uint64_t epochs = 0, shutdowns = 0, wakeups = 0;
     uint64_t flushWritebacks = 0;    // dirty lines written back by flushes
     uint64_t activeWayCycles = 0;    // sum over cycles of powered ways
+    uint64_t flushActiveCycles = 0;  // cycles with the flush engine active
+    uint64_t flushPortCycles = 0;    // of those, cycles it held the L2 port
+    uint64_t demandBlockedCycles = 0; // grants held back by a forced flush
+    // seg_guard: activeWayCycles and awakeWayCycles count way-segments
+    uint64_t awakeWayCycles = 0;     // powered and not asleep
+    uint64_t segOnCycles = 0;        // segments with a powered way (their tag SRAM is on)
+    uint64_t segAwakeCycles = 0;     // of those, not asleep
+    uint64_t sleepWakes = 0;         // accesses / fills delayed by a sleeping segment
+    uint64_t sleepDelay = 0;         // cycles they were delayed
     std::vector<std::pair<uint64_t, unsigned>> trace;  // (cycle, ways) per eval
 };
 
@@ -420,6 +486,14 @@ struct L2Counters
 {
     uint64_t accesses = 0, hits = 0, misses = 0;
     uint64_t readAcc = 0, writeAcc = 0, writebacks = 0, tagLookups = 0;
+    // L2_MODEL = 1 (MSHR + fill engine); all 0 with L2_MODEL = 0
+    uint64_t mshrMerges = 0;         // requests merged into a pending miss
+    uint64_t mshrMaxUsed = 0;        // most MSHR entries in use at once
+    uint64_t mshrFullCycles = 0;     // cycles with a candidate and no entry
+    uint64_t fillPortCycles = 0;     // cycles the fill engine held the port
+    uint64_t demandWaitFillCycles = 0; // grants held back by a fill
+    uint64_t readWaitCnt = 0;        // reads answered through the MSHR
+    uint64_t readWaitLatSum = 0;     // sum of (response - grant) of those
     std::vector<uint64_t> wayHits;
     std::vector<uint64_t> coreAcc, coreHits, coreMisses;
 };
@@ -439,9 +513,29 @@ class SharedL2Model
         unsigned wbLatency = 10;     // DRAM_WB_LAT
         ReplacementSpec repl{ReplacementPolicy::FIFO, 0x5EEDu};
         WsConfig ws;
+        // L2_MODEL: 0 = lookup, fill and write-back in the grant cycle
+        // (step 1-3); 1 = MSHR + fill engine, the tag/data port is shared
+        // by fill (incl. victim read) > demand > flush (needs ws.portArb = 1
+        // and a way-shutdown policy other than NONE)
+        unsigned model = 0;
+        unsigned nMshr = 8;           // N_MSHR (4, 8, 16, 32)
+        unsigned victimWbCycles = 10; // VICTIM_WB_CYCLES: port slots to read
+                                      // a dirty victim (0..15)
+        // 1 = timing of the synthesizable L2 (step3_cva6_rtl/rtl_syn): tag SRAM read in
+        // the grant cycle G, hit / miss known in G + 1. A request to a sleeping segment
+        // holds the port until the segment is awake; a full MSHR is assumed while a request
+        // is undecided; reads are answered as soon as the oldest entry has its data and the
+        // fill engine is free; the wakeup of one way-segment does not delay the others.
+        unsigned syn = 0;
+        unsigned fillWrCycles = 1;    // port slots of a fill write (64 B / data width)
     };
     /** l1_inval_*: line 'addr' written; invalidate the other L1Ds. */
     using InvalFn = std::function<void(uint64_t addr)>;
+    /** L2_MODEL = 1: the read of 'core' granted in cycle 'grant' is
+     *  answered in cycle 'resp' (resp_valid with resp_latency 1, i.e. the
+     *  step-1 timing with latency resp - grant). Called at fill start. */
+    using RespFn = std::function<void(unsigned core, uint64_t resp,
+                                      uint64_t grant)>;
 
     SharedL2Model(const Config &cfg, InvalFn inval);
 
@@ -451,9 +545,50 @@ class SharedL2Model
      * Returns the RTL resp_latency (cycles).
      */
     unsigned access(unsigned core, uint64_t addr, bool write,
-                    uint64_t cycle = 0);
+                    uint64_t cycle = 0, bool *wait = nullptr);
+    /** L2_MODEL = 1: a read that missed or merged sets *wait; its response
+     *  cycle comes later through the RespFn. */
+    void setRespFn(RespFn fn) { respFn = std::move(fn); }
+    /** L2_MODEL = 1 port events, same lines as the RTL +trace_l2 ("<cycle>
+     *  G|F0|FW|RESP ..."); a RESP line is emitted when its cycle is known. */
+    using TraceFn = std::function<void(uint64_t cycle, const std::string &)>;
+    void setTraceFn(TraceFn fn) { traceFn = std::move(fn); }
+    /**
+     * L2_MODEL = 1, run at the start of cycle 'cycle' (before any other
+     * event of the cycle): process the edges before it and start the fill
+     * of the oldest MSHR entry if the engine is free and the entry's DRAM
+     * data is ready.
+     */
+    void fillCycle(uint64_t cycle);
+    /** First cycle a fill may start (TICK_NEVER: no entry waiting). */
+    uint64_t nextFillCycle() const;
     /** End of run after 'soc_cycles' edges: settle the controller. */
     void finish(uint64_t soc_cycles);
+    /**
+     * Port arbitration of RTL cycle 'cycle', asked by the L1-to-L2 arbiter
+     * when it has a grant candidate. True = no grant this cycle: all MSHR
+     * entries in use or the fill engine holds the port (L2_MODEL = 1), or
+     * the flush engine takes it (PORT_ARB = 1, flush active,
+     * starve >= FLUSH_STARVE_K). The edge of 'cycle' is then processed here
+     * and no access() follows in that cycle.
+     */
+    bool portCycle(uint64_t cycle);
+
+    /** State during the current cycle (after fillCycle(c)), unit tests. */
+    struct PortState
+    {
+        bool fillBusy, flushActive;
+        unsigned starve, mshrUsed;
+        uint32_t wayEn;
+        uint64_t flushPortCycles;
+    };
+    PortState portState() const
+    {
+        return {fill.active, flushActive, starve, mshrUsed, wayEn,
+                wsc.flushPortCycles};
+    }
+    /** Line of 'addr' in the tag array: -1 absent, 0 clean, 1 dirty. */
+    int lineState(uint64_t addr) const;
 
     unsigned activeWays() const;
     uint32_t wayMask() const { return wsOn ? wayEn : cfg.wayMask; }
@@ -472,6 +607,9 @@ class SharedL2Model
   private:
     Config cfg;
     InvalFn inval;
+    RespFn respFn;
+    TraceFn traceFn;
+    void trace(uint64_t cycle, const char *fmt, ...) const;
     unsigned lineShift, setBits;
     uint32_t allMask;
     std::vector<uint8_t> valid, dirty;
@@ -492,7 +630,36 @@ class SharedL2Model
     // flush engine of cva6_shared_l2_16way_ws.sv
     bool flushActive = false, flushDone = false;
     unsigned flushChunk = 0, flushWayQ = 0;
+    unsigned wbLeft = 0;             // write-back slots left of the chunk
+    unsigned starve = 0;             // cycles the flush lost the port (<= 255)
     std::vector<uint32_t> dirtyCnt;  // way_dirty_cnt_o
+    bool lowerHold = false;          // L2_MODEL 1: way_en drop held (fill)
+    // ---- L2_MODEL = 1: MSHR and fill engine ----
+    struct MshrWaiter { unsigned core; uint64_t grant; unsigned hitLat; };
+    struct MshrEntry
+    {
+        bool valid = false, hasWrite = false;
+        uint64_t line = 0, ready = 0;
+        std::vector<MshrWaiter> waiters;
+    };
+    std::vector<MshrEntry> mshr;
+    std::deque<unsigned> mshrFifo;   // allocated, fill not started (order)
+    unsigned mshrUsed = 0;
+    struct FillEngine
+    {
+        bool active = false, victimDirty = false;
+        unsigned entry = 0, way = 0;
+        uint32_t mask = 0;           // way_en at F0
+        uint64_t f0 = 0, r = 0;      // first cycle, fill-write cycle
+    } fill;
+    // footprint_guard
+    bool evConflict = false;         // this cycle's fill evicts a valid line
+    unsigned growCnt = 0;            // conflict evictions since the last wakeup
+    bool growPending() const
+    {
+        return cfg.ws.policy == WsPolicy::FOOTPRINT_GUARD &&
+               curWays < cfg.ways && growCnt >= cfg.ws.fgGrowT;
+    }
     // sampled-set ATD
     std::vector<uint32_t> atdTag;
     std::vector<uint8_t> atdVal;
@@ -518,15 +685,61 @@ class SharedL2Model
     unsigned powered() const;
     void advanceTo(uint64_t cycle);
     void wsEdge(uint64_t cycle, const Req *rq);
+    void tryBeginFill(uint64_t cycle);
+    void fillEdge(uint64_t cycle);
     void atdUpdate(const Req &rq, bool frozen);
     void profileAccess(const Req &rq);
     void closeProfileEpoch(uint64_t cycle);
     unsigned calcTarget(uint64_t epoch_cycles);
     /** Energy (nJ) and extra cycles of one epoch with k ways. */
+    // ---- seg_guard (l2_seg_power_ctrl.sv) ----
+    static constexpr int SG_CREDIT_MAX = 63;
+    bool sgOn = false;
+    unsigned sgSets = 512;                  // sets per segment
+    std::vector<uint32_t> sgEn, sgPw;       // enabled / powered ways of a segment
+    std::vector<unsigned> sgWq;             // wakeups asked for, not started
+    unsigned sgPwSum = 0, sgWqSum = 0;      // powered way-segments, queued wakeups
+    unsigned sgOnSum = 0;                   // segments with a powered way
+    unsigned sgWakeSeg = 0, sgWakeWay = 0;
+    uint64_t sgAsk = 0;                     // segments asking for a way in this cycle
+    uint64_t sgHeldUntil = 0;               // no fill starts before this cycle
+    // cfg.syn: last grant is decided (tag compare) in cycle s1At; the port is held before it
+    uint64_t s1At = TICK_NEVER;
+    uint64_t busFree = 0;                   // earliest end of the next line on the memory bus
+    uint64_t arFree = 0;                    // memory reads leave in order, one per cycle, and wait
+    struct { uint64_t line = TICK_NEVER, until = 0; } wbBuf[4];    // for a write-back of their line
+    unsigned wbIdx = 0;
+    bool s1Alloc = false;                   // it allocated an MSHR entry
+    int s1Need = -1;                        // set of a first miss, for the controller in s1At
+    uint64_t portHeldUntil() const { return cfg.syn && s1At != TICK_NEVER ? s1At : 0; }
+    void answerWaiters(uint64_t cycle, MshrEntry &e);
+    void s1Decide(uint64_t c)
+    {
+        if (s1Need >= 0 && c == s1At) {
+            sgNeed((unsigned)s1Need);
+            s1Need = -1;
+        }
+    }
+    // retention sleep: state and accounting valid up to cycle seen (signed: -1 = reset)
+    // sleepAt: first cycle asleep; ready: first cycle usable after a wakeup
+    struct SegSleep { int64_t last = -1, seen = -1, ready = 0, sleepAt = INT64_MAX; };
+    std::vector<SegSleep> sgSl;
+    int sgCredit = SG_CREDIT_MAX;           // delay cycles left, in cycle sgCreditAt
+    int64_t sgCreditAt = 0;
+    unsigned segOf(unsigned set) const { return set / sgSets; }
+    uint32_t maskOf(unsigned set) const { return sgOn ? sgEn[segOf(set)] : wayEn; }
+    void sgNeed(unsigned set);
+    void sgEdge(uint64_t cycle);
+    int sgCreditIn(int64_t cycle) const;
+    void sgSettle(unsigned g, int64_t cycle);
+    unsigned sgTouch(unsigned set, uint64_t cycle);
     void epochCost(unsigned k, double cycles, double accesses,
                    double misses_k, double misses_full, double penalty,
                    double &energy, double &extra) const;
 };
+
+/** seg_guard parameters as in l2_seg_power_ctrl.sv; empty string = good. */
+std::string checkSegGuard(const SharedL2Model::Config &cfg);
 
 } // namespace cva6_rtl
 

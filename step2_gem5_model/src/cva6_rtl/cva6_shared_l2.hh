@@ -41,8 +41,14 @@ class Cva6SharedL2 : public ClockedObject
     void preDumpStats() override;
 
     const cva6_rtl::SharedL2Model &model() const { return l2; }
+    /** For Cva6RealCluster, which drives the model itself (cpu_side unused). */
+    cva6_rtl::SharedL2Model &clusterModel() { return l2; }
     /** End of run after 'soc_cycles' cycles: settle the way controller. */
     void finishModel(uint64_t soc_cycles) { l2.finish(soc_cycles); }
+    /** Asked by the L2 bus before a grant in this cycle: true = the port is
+     *  taken by a fill or the flush engine, or no MSHR entry is free; the
+     *  grant must wait. */
+    bool portBlocked();
 
   private:
     class CpuSidePort : public ResponsePort
@@ -80,7 +86,16 @@ class Cva6SharedL2 : public ClockedObject
     CpuSidePort cpuSidePort;
     MemSidePort memSidePort;
     cva6_rtl::SharedL2Model l2;
+    // l2_model = 1: reads waiting for their fill (one per core tile)
+    std::vector<PacketPtr> waitPkt;
+    std::vector<Tick> waitTick;      // their grant tick
+    uint64_t fillArmed = cva6_rtl::TICK_NEVER;
+    uint64_t fillGen = 0;
 
+    uint64_t rtlCycle() const;
+    Tick tickOfCycle(uint64_t c) const;
+    void armFill();
+    void deliverRead(unsigned core, uint64_t resp, uint64_t grant);
     bool handleRequest(PacketPtr pkt);
     void sendInvalidation(Addr addr);
 
@@ -106,6 +121,16 @@ class Cva6SharedL2 : public ClockedObject
         statistics::Scalar wsWakeups;
         statistics::Scalar wsFlushWritebacks;
         statistics::Scalar wsActiveWayCycles;
+        statistics::Scalar flushActiveCycles;
+        statistics::Scalar flushPortCycles;
+        statistics::Scalar demandBlockedCycles;
+        statistics::Scalar mshrMerges;
+        statistics::Scalar mshrMaxUsed;
+        statistics::Scalar mshrFullCycles;
+        statistics::Scalar fillPortCycles;
+        statistics::Scalar demandWaitFillCycles;
+        statistics::Scalar readWaitCount;
+        statistics::Scalar readWaitLatency;
     } stats;
 };
 

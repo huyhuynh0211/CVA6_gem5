@@ -22,6 +22,7 @@ namespace gem5
 class System;
 class Cva6CoreTiming;
 class Cva6L1DCache;
+class Cva6RealCluster;
 class Cva6SharedL2;
 
 class Cva6SocMonitor : public ClockedObject
@@ -35,6 +36,8 @@ class Cva6SocMonitor : public ClockedObject
     void registerCore(unsigned core, Cva6CoreTiming *ct);
     void registerL1D(unsigned core, Cva6L1DCache *dc);
     void registerL2(Cva6SharedL2 *l2);
+    /** Cluster with the real CVA6, instead of registerCore / registerL1D. */
+    void registerCluster(Cva6RealCluster *cl) { cluster = cl; }
 
     /** First instruction fetch of the run (= RTL cycle 1). */
     void noteFirstFetch();
@@ -44,6 +47,11 @@ class Cva6SocMonitor : public ClockedObject
     bool finished() const { return done; }
     /** RTL cycle of an event at tick t, 0-based (= soc_cycles - 1). */
     uint64_t cycleIndex(Tick t) const { return cycleOf(t) - 1; }
+    /** First tick of RTL cycle index c (inverse of cycleIndex). */
+    Tick tickOfCycleIndex(uint64_t c) const
+    {
+        return baseTick + (Tick)c * clockPeriod();
+    }
 
   private:
     System *system;
@@ -56,6 +64,7 @@ class Cva6SocMonitor : public ClockedObject
     std::vector<Cva6CoreTiming *> cores;
     std::vector<Cva6L1DCache *> dcaches;
     Cva6SharedL2 *l2 = nullptr;
+    Cva6RealCluster *cluster = nullptr;
 
     bool started = false;
     Tick baseTick = 0;

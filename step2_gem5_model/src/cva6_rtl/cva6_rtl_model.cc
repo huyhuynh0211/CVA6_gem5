@@ -7,6 +7,8 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdarg>
+#include <cstdio>
 #include <cctype>
 
 namespace cva6_rtl
@@ -661,8 +663,13 @@ L2ArbiterModel::run(uint64_t gen)
     if (waiting > 1)
         conflicts++;
 
+    // L2 port taken by the flush engine: no grant, rr and requests unchanged
+    const bool gated = waiting && gate && gate();
+    if (gated)
+        blocked++;
+
     // for k in 0..N-1: cid = arb_rr_q + k; first requester wins.
-    for (unsigned k = 0; k < numCores; k++) {
+    for (unsigned k = 0; k < numCores && !gated; k++) {
         const unsigned c = (rr + k) % numCores;
         if (!pending[c] || eligible[c] > now)
             continue;
@@ -702,9 +709,11 @@ const WsName wsTable[] = {
     {"atd_dirty_aware", WsPolicy::ATD_DIRTY_AWARE},
     {"selective_ways",  WsPolicy::SELECTIVE_WAYS},
     {"way_util",        WsPolicy::WAY_UTIL},
+    {"footprint_guard", WsPolicy::FOOTPRINT_GUARD},
     {"atd_edp",         WsPolicy::ATD_EDP},
     {"profile",         WsPolicy::PROFILE},
     {"oracle",          WsPolicy::ORACLE},
+    {"seg_guard",       WsPolicy::SEG_GUARD},
 };
 
 // CACTI 7.0 (22 nm, 512 KiB 16-way) constants of step1/step3 sim_main
@@ -712,6 +721,7 @@ constexpr double E_READ_PER_WAY_NJ = 0.0196445 / 16.0;
 constexpr double E_WRITE_NJ = 0.0208143;
 constexpr double P_LEAK_WAY_MW = 93.6846 / 16.0;
 constexpr double P_LEAK_PERIPH_MW = 18.0414;
+constexpr double P_LEAK_TAG_MW = 5.51086;            // tag cells, part of the 93.6846
 constexpr double P_GATED_RATIO = 0.04;
 constexpr double E_DRAM_NJ = 0.650;
 
@@ -780,14 +790,28 @@ SharedL2Model::SharedL2Model(const Config &c, InvalFn i)
     cnt.coreAcc.assign(cfg.numCores, 0);
     cnt.coreHits.assign(cfg.numCores, 0);
     cnt.coreMisses.assign(cfg.numCores, 0);
+    if (cfg.model == 1)
+        mshr.assign(cfg.nMshr, MshrEntry{});
 
     wsOn = cfg.ws.policy != WsPolicy::NONE;
     if (wsOn) {
         // reset state of l2_way_shutdown_ctrl: all ways on; STATIC keeps the
         // configured mask (contiguous or not) for the whole run
         wayEn = cfg.ws.policy == WsPolicy::STATIC ? cfg.wayMask : allMask;
+        if (cfg.ws.policy == WsPolicy::FOOTPRINT_GUARD)
+            wayEn = lowMask(std::max(1u, std::min(cfg.ws.fgStartWays, cfg.ways)));
         waySd = allMask & ~wayEn;
         curWays = targetWays = popcount32(wayEn);
+        if (cfg.ws.policy == WsPolicy::SEG_GUARD) {
+            sgOn = true;
+            sgSets = cfg.sets / cfg.ws.sgSegs;
+            sgEn.assign(cfg.ws.sgSegs, lowMask(cfg.ws.sgStart));
+            sgPw = sgEn;
+            sgWq.assign(cfg.ws.sgSegs, 0);
+            sgPwSum = cfg.ws.sgStart * cfg.ws.sgSegs;
+            sgOnSum = cfg.ws.sgStart ? cfg.ws.sgSegs : 0;
+            sgSl.assign(cfg.ws.sgSegs, SegSleep());
+        }
         dirtyCnt.assign(cfg.ways, 0);
         epWayHits.assign(cfg.ways, 0);
         atdHits.assign(cfg.ways, 0);
@@ -802,6 +826,30 @@ SharedL2Model::SharedL2Model(const Config &c, InvalFn i)
             profile.back().dirtyAtStart.assign(cfg.ways, 0);
         }
     }
+}
+
+void
+SharedL2Model::trace(uint64_t cycle, const char *fmt, ...) const
+{
+    if (!traceFn)
+        return;
+    char buf[160];
+    va_list ap;
+    va_start(ap, fmt);
+    std::vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    traceFn(cycle, buf);
+}
+
+int
+SharedL2Model::lineState(uint64_t addr) const
+{
+    const uint64_t line = addr >> lineShift;
+    const unsigned base = (line % cfg.sets) * cfg.ways;
+    for (unsigned w = 0; w < cfg.ways; w++)
+        if (valid[base + w] && tag[base + w] == line / cfg.sets)
+            return dirty[base + w] ? 1 : 0;
+    return -1;
 }
 
 unsigned
@@ -826,11 +874,18 @@ void
 SharedL2Model::advanceTo(uint64_t c)
 {
     while (nextEdge < c) {
+        // fills start at the beginning of a cycle (normally already done by
+        // fillCycle(); here only as a fallback)
+        if (cfg.model == 1)
+            tryBeginFill(nextEdge);
         // nothing but the powered-way count changes until the next request
         if (state == WsState::IDLE && !flushActive && !flushReq &&
-            !flushDone && (epochAcc < cfg.ws.epochAccesses ||
-                           cfg.ws.policy == WsPolicy::STATIC)) {
-            wsc.activeWayCycles += (uint64_t)powered() * (c - nextEdge);
+            !flushDone && sgWqSum == 0 && (sgOn || epochAcc < cfg.ws.epochAccesses ||
+                           cfg.ws.policy == WsPolicy::STATIC) &&
+            !fill.active && !growPending() && s1Need < 0 &&
+            (mshrFifo.empty() || mshr[mshrFifo.front()].ready >= c)) {
+            wsc.activeWayCycles += (uint64_t)(sgOn ? sgPwSum : powered()) * (c - nextEdge);
+            wsc.segOnCycles += (uint64_t)sgOnSum * (c - nextEdge);
             nextEdge = c;
             break;
         }
@@ -839,12 +894,164 @@ SharedL2Model::advanceTo(uint64_t c)
     }
 }
 
+bool
+SharedL2Model::portCycle(uint64_t c)
+{
+    if (!wsOn || cfg.ws.portArb == 0)
+        return false;
+    advanceTo(c);
+    const bool m1 = cfg.model == 1;
+    if (m1)
+        tryBeginFill(c);
+    // grant = cand && !mshr_full && !fill_busy && !flush_take; the reason
+    // is counted here, not in wsEdge
+    const unsigned used = cfg.syn && s1At != TICK_NEVER && c <= s1At ? mshrUsed + 1 - s1Alloc : mshrUsed;
+    if (m1 && used >= cfg.nMshr)
+        cnt.mshrFullCycles++;           // no entry: flush may take the port
+    else if (m1 && (fill.active || c < portHeldUntil()))
+        cnt.demandWaitFillCycles++;     // fill (or victim read) slot, port held (syn)
+    else if (flushActive && starve >= cfg.ws.flushStarveK)
+        wsc.demandBlockedCycles++;      // forced flush slot
+    else
+        return false;   // edge c is processed by access(); the flush waits
+    wsEdge(c, nullptr);
+    nextEdge = c + 1;
+    return true;
+}
+
+void
+SharedL2Model::fillCycle(uint64_t c)
+{
+    if (!wsOn || cfg.model != 1)
+        return;
+    advanceTo(c);
+    tryBeginFill(c);
+}
+
+uint64_t
+SharedL2Model::nextFillCycle() const
+{
+    if (cfg.model != 1 || mshrFifo.empty())
+        return TICK_NEVER;
+    uint64_t t = mshr[mshrFifo.front()].ready;
+    if (fill.active)
+        t = std::max(t, fill.r + 1);    // entry freed at the end of R
+    t = std::max(t, sgHeldUntil);       // seg_guard: waits for a way
+    t = std::max(t, portHeldUntil());
+    // a fill starts before the edge of its cycle: not in a cycle whose edge
+    // was already processed (a blocked grant cycle, portCycle)
+    return std::max(t, nextEdge);
+}
+
+void
+SharedL2Model::answerWaiters(uint64_t c, MshrEntry &e)
+{
+    for (const MshrWaiter &w : e.waiters) {
+        const uint64_t r = std::max(c, w.grant + w.hitLat);
+        cnt.readWaitCnt++;
+        cnt.readWaitLatSum += r - w.grant;
+        trace(r, "RESP core=%u", w.core);
+        if (respFn)
+            respFn(w.core, r, w.grant);
+    }
+    e.waiters.clear();
+}
+
+void
+SharedL2Model::tryBeginFill(uint64_t c)
+{
+    // F0 = c: engine free and the oldest entry's DRAM data ready. Victim =
+    // first free enabled way, else the policy (with ageing), on the state
+    // at the start of F0; nothing else touches the array until R.
+    if (fill.active || mshrFifo.empty())
+        return;
+    const unsigned i = mshrFifo.front();
+    MshrEntry &e = mshr[i];
+    if (e.ready > c || c < portHeldUntil())
+        return;
+    if (cfg.syn)                        // data from the MSHR, whatever the segment does
+        answerWaiters(c, e);
+    if (sgHeldUntil > c)
+        return;
+    const unsigned set = e.line % cfg.sets;
+    const unsigned base = set * cfg.ways;
+    const uint32_t mask = wsOn ? maskOf(set) : cfg.wayMask;
+    uint32_t free = 0;
+    for (unsigned w = 0; w < cfg.ways; w++)
+        if (!valid[base + w])
+            free |= 1u << w;
+    if (sgOn) {
+        // asleep, or full while the segment can still grow: wait, do not evict
+        const unsigned g = segOf(set);
+        unsigned hold = sgTouch(set, c);
+        if (!(free & mask) && mask != allMask) {
+            if (sgWq[g] == 0 && !(state == WsState::WAKE && sgWakeSeg == g))
+                sgAsk |= 1ull << g;
+            hold = std::max(hold, 1u);
+        }
+        if (hold) {
+            sgHeldUntil = c + hold;
+            return;
+        }
+    }
+    mshrFifo.pop_front();
+    const unsigned vic = repl.victim(set, mask, free);
+    const bool vd = valid[base + vic] && dirty[base + vic];
+    evConflict = valid[base + vic];
+    if (vd)
+        cnt.writebacks++;                           // normal_wb at F0
+    if (vd && cfg.syn)                  // AW, W beats, B 4 cycles later (rtl_syn/l2_wb_buffer.sv)
+        wbBuf[wbIdx++ % 4] = {tag[base + vic] * cfg.sets + set, c + 2 * cfg.victimWbCycles + 8};
+    fill.active = true;
+    fill.victimDirty = vd;
+    fill.entry = i;
+    fill.way = vic;
+    fill.mask = mask;
+    fill.f0 = c;
+    fill.r = c + (vd ? cfg.victimWbCycles : 0) + cfg.fillWrCycles - 1;
+    trace(c, "F0 entry=%u way=%u dirty=%u", i, vic, vd ? 1u : 0u);
+    answerWaiters(fill.r + 1 - cfg.fillWrCycles, e);        // first slot of the fill write
+}
+
+void
+SharedL2Model::fillEdge(uint64_t c)
+{
+    // edge of a cycle in [F0, R]: victim read slots, then the fill write
+    cnt.fillPortCycles++;
+    if (c != fill.r)
+        return;
+    MshrEntry &e = mshr[fill.entry];
+    const unsigned set = e.line % cfg.sets;
+    const unsigned idx = set * cfg.ways + fill.way;
+    trace(c, "FW entry=%u way=%u", fill.entry, fill.way);
+    if (wsOn) {
+        if (fill.victimDirty && !e.hasWrite) {
+            if (dirtyCnt[fill.way] > 0)
+                dirtyCnt[fill.way]--;
+        } else if (!fill.victimDirty && e.hasWrite) {
+            dirtyCnt[fill.way]++;
+        }
+    }
+    valid[idx] = 1;
+    tag[idx] = e.line / cfg.sets;
+    dirty[idx] = e.hasWrite ? 1 : 0;
+    repl.filled(set, fill.way, fill.mask);
+    e.valid = false;
+    e.hasWrite = false;
+    e.waiters.clear();
+    mshrUsed--;
+    fill.active = false;
+}
+
 void
 SharedL2Model::finish(uint64_t soc_cycles)
 {
     if (!wsOn)
         return;
+    respFn = nullptr;               // nobody waits for responses any more
     advanceTo(soc_cycles);
+    for (unsigned g = 0; sgOn && g < cfg.ws.sgSegs; g++)
+        sgSettle(g, (int64_t)soc_cycles - 1);
     if (cfg.ws.policy == WsPolicy::PROFILE && !profile.empty() &&
         profile.back().cycles == 0)
         profile.back().cycles = soc_cycles > epochStart ?
@@ -969,6 +1176,8 @@ SharedL2Model::calcTarget(uint64_t epoch_cycles)
             k++;
         return std::min(std::max(k, minw), W);
       }
+      case WsPolicy::FOOTPRINT_GUARD:
+        return curWays;
       case WsPolicy::SELECTIVE_WAYS: {
         const double mr = epAcc ? (double)epMiss / epAcc : 0.0;
         unsigned t = curWays;
@@ -1126,15 +1335,178 @@ SharedL2Model::oracleSchedule(unsigned miss_penalty) const
     return out;
 }
 
+// ---------------------------------------------------------------------------
+// seg_guard: l2_seg_power_ctrl.sv
+// ---------------------------------------------------------------------------
+
+std::string
+checkSegGuard(const SharedL2Model::Config &c)
+{
+    const WsConfig &w = c.ws;
+    if (c.model != 1)
+        return "seg_guard needs the MSHR L2 (L2_MODEL 1)";
+    if (w.sgSegs == 0 || w.sgSegs > 64 || (w.sgSegs & (w.sgSegs - 1)) != 0 ||
+        c.sets % w.sgSegs != 0)
+        return "seg_guard: segments per way must be 1, 2, 4 .. 64";
+    if (w.sgStart > c.ways)
+        return "seg_guard: more start ways than ways";
+    if (w.sgSleepIdle != 0 && w.sgSleepIdle < 32)
+        return "seg_guard: sleep idle must be 0 (never) or >= 32 cycles";
+    if (w.sgSleepWake < 1 || w.sgSleepWake > 6 || w.sgSleepShift > 15 ||
+        w.sgSleepNext > c.sets / w.sgSegs)
+        return "seg_guard: sleep wake 1..6, shift 0..15, next <= sets per segment";
+    return "";
+}
+
+int
+SharedL2Model::sgCreditIn(int64_t c) const
+{
+    // one delay cycle earned at the end of every 2^sgSleepShift-th cycle
+    const unsigned s = cfg.ws.sgSleepShift;
+    return (int)std::min<int64_t>(SG_CREDIT_MAX, sgCredit + (c >> s) - (sgCreditAt >> s));
+}
+
+void
+SharedL2Model::sgSettle(unsigned g, int64_t c)
+{
+    // cycles seen+1 .. c without an access to segment g: it falls asleep at the
+    // end of the first one that is idle long enough while the budget is positive
+    SegSleep &q = sgSl[g];
+    const WsConfig &w = cfg.ws;
+    if (w.sgSleepIdle == 0 || c <= q.seen)
+        return;
+    if (q.sleepAt == INT64_MAX) {
+        int64_t t = std::max(q.seen + 1, q.last + (int64_t)w.sgSleepIdle);
+        if (w.sgSleepShift && t <= c) {
+            const int lack = 1 - sgCreditIn(t);
+            if (lack > 0)
+                t = ((t >> w.sgSleepShift) + lack) << w.sgSleepShift;
+        }
+        if (t <= c)
+            q.sleepAt = t + 1;
+        wsc.awakeWayCycles += (uint64_t)(std::min(t, c) - q.seen) * popcount32(sgPw[g]);
+        wsc.segAwakeCycles += sgPw[g] ? (uint64_t)(std::min(t, c) - q.seen) : 0;
+    }
+    q.seen = c;
+}
+
+unsigned
+SharedL2Model::sgTouch(unsigned set, uint64_t cycle)
+{
+    // access or fill start in cycle c: returns the cycles it has to wait
+    const unsigned g = segOf(set);
+    const WsConfig &w = cfg.ws;
+    if (w.sgSleepIdle == 0)
+        return 0;
+    const int64_t c = (int64_t)cycle;
+    unsigned wait = 0;
+    const bool next = w.sgSegs > 1 && set % sgSets + w.sgSleepNext >= sgSets;
+    for (unsigned k = 0; k <= (next ? 1u : 0u); k++) {
+        const unsigned i = (g + k) % w.sgSegs;
+        SegSleep &q = sgSl[i];
+        sgSettle(i, c - 1);
+        if (q.sleepAt <= c)
+            q.ready = c + w.sgSleepWake;
+        else if (q.seen < c) {
+            wsc.awakeWayCycles += popcount32(sgPw[i]);
+            wsc.segAwakeCycles += sgPw[i] != 0;
+        }
+        if (k == 0 && q.ready > c)
+            wait = (unsigned)(q.ready - c);
+        q.sleepAt = INT64_MAX;
+        q.last = q.seen = c;
+    }
+    if (wait) {
+        wsc.sleepWakes++;
+        wsc.sleepDelay += wait;
+        if (w.sgSleepShift) {
+            for (unsigned i = 0; i < w.sgSegs; i++)     // decided with the old budget
+                sgSettle(i, c);
+            sgCredit = sgCreditIn(c + 1) - (int)wait;
+            sgCreditAt = c + 1;
+        }
+    }
+    return wait;
+}
+
+void
+SharedL2Model::sgNeed(unsigned set)
+{
+    // first miss of a line granted: the pending lines of its set and this one
+    // against free enabled ways and wakeups already on the way
+    const unsigned g = segOf(set);
+    const unsigned run = state == WsState::WAKE && sgWakeSeg == g ? 1 : 0;
+    unsigned need = cfg.syn ? 0 : 1, have = sgWq[g] + run;  // syn: its entry is there already
+    for (const MshrEntry &e : mshr)
+        if (e.valid && e.line % cfg.sets == set)
+            need++;
+    for (unsigned w = 0; w < cfg.ways; w++)
+        if (((sgEn[g] >> w) & 1u) && !valid[set * cfg.ways + w])
+            have++;
+    if (need > have && popcount32(sgEn[g]) + sgWq[g] + run < cfg.ways)
+        sgAsk |= 1ull << g;
+}
+
+void
+SharedL2Model::sgEdge(uint64_t c)
+{
+    // wakeup engine: one way-segment at a time, lowest segment first
+    wsc.activeWayCycles += sgPwSum;
+    wsc.segOnCycles += sgOnSum;
+    evConflict = false;
+    s1Decide(c);
+    if (state == WsState::IDLE) {
+        for (unsigned g = 0; sgWqSum && g < cfg.ws.sgSegs; g++) {
+            if (sgWq[g] == 0)
+                continue;
+            sgSettle(g, (int64_t)c);
+            sgWakeSeg = g;
+            sgWakeWay = __builtin_ctz(allMask & ~sgPw[g]);
+            sgOnSum += sgPw[g] == 0;
+            sgPw[g] |= 1u << sgWakeWay;
+            sgPwSum++;
+            sgWq[g]--;
+            sgWqSum--;
+            wakeCnt = cfg.ws.wakeupCycles;
+            state = WsState::WAKE;
+            break;
+        }
+    } else if (wakeCnt <= 1) {
+        sgEn[sgWakeSeg] |= 1u << sgWakeWay;
+        wsc.wakeups++;
+        state = WsState::IDLE;
+    } else {
+        wakeCnt--;
+    }
+    for (; sgAsk; sgAsk &= sgAsk - 1) {         // registered: seen from cycle c + 1
+        sgWq[__builtin_ctzll(sgAsk)]++;
+        sgWqSum++;
+    }
+    if (fill.active)
+        fillEdge(c);
+}
+
 void
 SharedL2Model::wsEdge(uint64_t c, const Req *rq)
 {
+    if (sgOn) {
+        sgEdge(c);
+        return;
+    }
     const WsConfig &w = cfg.ws;
     wsc.activeWayCycles += powered();
+    const bool fb = fill.active;        // fill_busy: port held by a fill
 
     const bool idle = state == WsState::IDLE;
-    const bool eval = idle && w.policy != WsPolicy::STATIC &&
+    const bool fg = w.policy == WsPolicy::FOOTPRINT_GUARD;
+    const bool grow = idle && growPending();
+    const bool eval = idle && w.policy != WsPolicy::STATIC && !grow &&
                       epochAcc >= w.epochAccesses;
+    if (!fg || grow || curWays >= cfg.ways)
+        growCnt = 0;
+    else if (evConflict && growCnt < 255)
+        growCnt++;
+    evConflict = false;
 
     // ATD / profile see every granted request (counters frozen when the
     // epoch decay happens in the same edge)
@@ -1178,10 +1550,19 @@ SharedL2Model::wsEdge(uint64_t c, const Req *rq)
     uint32_t n_en = wayEn, n_sd = waySd;
     bool n_freq = flushReq;
     unsigned n_fway = flushWay;
+    bool n_hold = lowerHold;
+    // L2_MODEL 1: way_en is not lowered in a fill_busy cycle (the victim of
+    // the running fill was chosen from it); the drop waits for fill_busy = 0
     switch (state) {
       case WsState::IDLE:
         n_freq = false;
-        if (eval) {
+        if (grow) {
+            n_target = std::min(curWays + w.fgStep, cfg.ways);
+            n_sd = allMask & ~lowMask(n_target);
+            n_wake = w.wakeupCycles;
+            n_state = WsState::WAKE;
+            wsc.trace.emplace_back(c, n_target);
+        } else if (eval) {
             if (target > curWays) {
                 n_target = target;
                 n_sd = allMask & ~lowMask(target);
@@ -1190,24 +1571,39 @@ SharedL2Model::wsEdge(uint64_t c, const Req *rq)
             } else if (target < curWays && curWays >= 1 &&
                        dirtyCnt[curWays - 1] <= guard) {
                 n_target = target;
-                n_en &= ~(1u << (curWays - 1));
-                n_freq = true;
                 n_fway = curWays - 1;
                 n_state = WsState::FLUSH;
+                if (fb) {
+                    n_hold = true;
+                } else {
+                    n_en &= ~(1u << (curWays - 1));
+                    n_freq = true;
+                }
             }
             wsc.trace.emplace_back(c, target);
         }
         break;
       case WsState::FLUSH:
-        if (flushDone) {
+        if (lowerHold) {
+            if (!fb) {
+                n_en &= ~(1u << flushWay);
+                n_freq = true;
+                n_hold = false;
+            }
+        } else if (flushDone) {
             n_sd |= 1u << flushWay;
             wsc.shutdowns++;
             n_cur = curWays - 1;
             if (curWays - 1 > targetWays && curWays >= 2 &&
                 dirtyCnt[curWays - 2] <= guard) {
-                n_en &= ~(1u << (curWays - 2));
-                n_freq = true;
                 n_fway = curWays - 2;
+                if (fb) {
+                    n_hold = true;
+                    n_freq = false;
+                } else {
+                    n_en &= ~(1u << (curWays - 2));
+                    n_freq = true;
+                }
             } else {
                 n_freq = false;
                 n_state = WsState::IDLE;
@@ -1228,31 +1624,52 @@ SharedL2Model::wsEdge(uint64_t c, const Req *rq)
     }
 
     // ---- background flush engine of the L2 (cycle-c values -> next) ----
+    // take: the engine holds the tag/data port this cycle. An edge without a
+    // request is an idle cycle or one the flush won (portCycle); a fill slot
+    // (L2_MODEL 1) always wins and leaves starve unchanged.
     bool n_factive = flushActive, n_fdone = false;
     unsigned n_chunk = flushChunk, n_fwayq = flushWayQ;
+    unsigned n_wb = wbLeft, n_starve = starve;
     if (!flushActive && flushReq && !flushDone) {
-        n_factive = true;
+        n_factive = true;               // start cycle: latch only
         n_fwayq = flushWay;
         n_chunk = 0;
+        n_wb = 0;
+        n_starve = 0;
     } else if (flushActive) {
-        const unsigned chunks = std::max(1u, cfg.sets / 16);
-        unsigned cd = 0;
-        for (unsigned j = 0; j < 16 && flushChunk * 16 + j < cfg.sets; j++) {
-            const unsigned idx = (flushChunk * 16 + j) * cfg.ways + flushWayQ;
-            if (valid[idx] && dirty[idx])
-                cd++;
-            valid[idx] = 0;
-            dirty[idx] = 0;
-        }
-        wsc.flushWritebacks += cd;
-        uint32_t &dc = dirtyCnt[flushWayQ];
-        dc = dc >= cd ? dc - cd : 0;
-        if (flushChunk + 1 >= chunks) {
-            n_factive = false;
-            n_fdone = true;
-            dc = 0;
-        } else {
-            n_chunk = flushChunk + 1;
+        wsc.flushActiveCycles++;
+        const bool take = !fb && (w.portArb == 0 || rq == nullptr);
+        if (take) {
+            wsc.flushPortCycles++;
+            n_starve = 0;
+            uint32_t &dc = dirtyCnt[flushWayQ];
+            if (wbLeft > 0) {
+                n_wb = wbLeft - 1;      // write-back slot of the last scan
+            } else {
+                const unsigned fs = w.flushSets;
+                unsigned cd = 0;
+                for (unsigned j = 0; j < fs && flushChunk * fs + j < cfg.sets;
+                     j++) {
+                    const unsigned idx = (flushChunk * fs + j) * cfg.ways +
+                                         flushWayQ;
+                    if (valid[idx] && dirty[idx])
+                        cd++;
+                    valid[idx] = 0;
+                    dirty[idx] = 0;
+                }
+                wsc.flushWritebacks += cd;
+                dc = dc >= cd ? dc - cd : 0;
+                n_wb = cd * w.flushWbCycles;
+                n_chunk = flushChunk + 1;
+            }
+            const unsigned chunks = std::max(1u, cfg.sets / w.flushSets);
+            if (n_chunk >= chunks && n_wb == 0) {
+                n_factive = false;
+                n_fdone = true;
+                dc = 0;
+            }
+        } else if (!fb) {
+            n_starve = std::min(starve + 1, 255u);
         }
     }
 
@@ -1268,18 +1685,32 @@ SharedL2Model::wsEdge(uint64_t c, const Req *rq)
     flushDone = n_fdone;
     flushChunk = n_chunk;
     flushWayQ = n_fwayq;
+    wbLeft = n_wb;
+    starve = n_starve;
+    lowerHold = n_hold;
+
+    if (fb)
+        fillEdge(c);
 }
 
 unsigned
 SharedL2Model::access(unsigned core, uint64_t addr, bool write,
-                      uint64_t cycle)
+                      uint64_t cycle, bool *wait)
 {
     uint32_t mask = cfg.wayMask;
     bool stall = false;
+    if (wait)
+        *wait = false;
     if (wsOn) {
         advanceTo(cycle);
-        mask = wayEn;                       // way_en_i during this cycle
+        if (cfg.model == 1) {
+            tryBeginFill(cycle);
+            assert(!fill.active && mshrUsed < cfg.nMshr);  // gate: no grant
+        }
+        mask = maskOf((addr >> lineShift) % cfg.sets);  // way_en_i in this cycle
         stall = state == WsState::WAKE;     // wakeup_stall_i
+        if (sgOn)                           // only the segment being woken
+            stall = stall && !cfg.syn && segOf((addr >> lineShift) % cfg.sets) == sgWakeSeg;
     }
 
     const uint64_t line = addr >> lineShift;
@@ -1299,6 +1730,28 @@ SharedL2Model::access(unsigned core, uint64_t addr, bool write,
         }
     }
 
+    if (wsOn && cfg.model == 0 && !hit_found) {
+        bool full = true;                       // no free enabled way
+        for (unsigned w = 0; w < cfg.ways; w++)
+            full = full && (!((mask >> w) & 1u) || valid[base + w]);
+        evConflict = full;
+    }
+    unsigned extra = stall ? cfg.ws.wakeupCycles : 0;
+    s1Decide(cycle);                                // the request before this one
+    if (sgOn) {
+        extra = std::max(extra, sgTouch(set, cycle));
+        bool first = !hit_found;                    // first miss of the line
+        for (const MshrEntry &e : mshr)
+            first = first && !(e.valid && e.line == line);
+        if (first && cfg.syn)
+            s1Need = (int)set;
+        else if (first)
+            sgNeed(set);
+    }
+    if (cfg.syn) {
+        s1At = cycle + 1 + extra;
+        s1Alloc = false;
+    }
     if (wsOn) {
         const Req rq{addr, write, hit_found, hit_way};
         wsEdge(cycle, &rq);
@@ -1314,7 +1767,17 @@ SharedL2Model::access(unsigned core, uint64_t addr, bool write,
     } else {
         cnt.readAcc++;
     }
-    const unsigned extra = stall ? cfg.ws.wakeupCycles : 0;
+    if (traceFn && cfg.model == 1) {
+        bool merge = false;
+        for (const MshrEntry &e : mshr)
+            merge = merge || (e.valid && e.line == line);
+        trace(cycle, "G core=%u %s line=%015llx %s", core, write ? "W" : "R",
+              (unsigned long long)line,
+              hit_found ? "hit" : merge ? "merge" : "miss");
+        if (write || hit_found)
+            trace(cycle + (write ? 1 : cfg.hitLatency + extra), "RESP core=%u",
+                  core);
+    }
 
     if (hit_found) {
         cnt.hits++;
@@ -1327,6 +1790,58 @@ SharedL2Model::access(unsigned core, uint64_t addr, bool write,
         }
         repl.touched(set, hit_way, mask);           // RTL FIFO: no update
         return cfg.hitLatency + extra;
+    }
+
+    if (cfg.model == 1) {
+        // T_HIT_EFF: the step-1 hit latency incl. the wakeup stall
+        const unsigned hit_lat = cfg.hitLatency + extra;
+        // earliest answer of a merged read: syn: the cycle after the tag compare
+        const unsigned min_lat = cfg.syn ? 2 + extra : hit_lat;
+        int m = -1;
+        for (unsigned i = 0; i < cfg.nMshr; i++)
+            if (mshr[i].valid && mshr[i].line == line) {
+                m = (int)i;
+                break;
+            }
+        if (m >= 0) {
+            // merge: no DRRIP update; read answered at max(R, G + T_HIT_EFF)
+            cnt.mshrMerges++;
+            if (write)
+                mshr[m].hasWrite = true;
+            else
+                mshr[m].waiters.push_back({core, cycle, min_lat});
+        } else {
+            // first miss: lowest free entry, DRAM data at G + T_HIT_EFF + 28
+            cnt.misses++;
+            cnt.coreMisses[core]++;
+            unsigned i = 0;
+            while (mshr[i].valid)
+                i++;
+            MshrEntry &e = mshr[i];
+            e.valid = true;
+            e.line = line;
+            e.ready = cycle + hit_lat + cfg.missLatency;
+            if (cfg.syn) {                  // memory bus: fillWrCycles beats per line
+                uint64_t ar = std::max(cycle + 2 + extra, arFree);
+                for (const auto &b : wbBuf)
+                    if (b.line == line)
+                        ar = std::max(ar, b.until);
+                arFree = ar + 1;
+                e.ready = std::max(ar + cfg.missLatency + cfg.fillWrCycles, busFree);
+                busFree = e.ready + cfg.fillWrCycles;
+            }
+            e.hasWrite = write;
+            e.waiters.clear();
+            if (!write)
+                e.waiters.push_back({core, cycle, min_lat});
+            mshrFifo.push_back(i);
+            mshrUsed++;
+            s1Alloc = true;
+            cnt.mshrMaxUsed = std::max<uint64_t>(cnt.mshrMaxUsed, mshrUsed);
+        }
+        if (wait)
+            *wait = !write;
+        return hit_lat;
     }
 
     cnt.misses++;
@@ -1369,9 +1884,26 @@ SharedL2Model::energy(uint64_t soc) const
         // step3 sim_main_ws.cpp
         double avg = soc ? (double)wsc.activeWayCycles / (double)soc :
                            (double)cfg.ways;
-        avg = std::min(std::max(avg, 1.0), (double)cfg.ways);
+        if (sgOn)
+            avg /= cfg.ws.sgSegs;
+        else
+            avg = std::min(std::max(avg, 1.0), (double)cfg.ways);
         e.avgWays = avg;
         e.leakMw = leakMw(avg, cfg.ways);
+        if (sgOn && cfg.ws.sgSleepIdle && soc)
+            e.leakMw -= (avg - (double)wsc.awakeWayCycles / soc / cfg.ws.sgSegs) *
+                        P_LEAK_WAY_MW * (1.0 - cfg.ws.sgSleepRatio);
+        if (sgOn && cfg.syn && soc) {
+            // tag SRAM: one macro row holds the tags of all ways, so a segment's tags are
+            // on when one of its ways is; data SRAM: one macro per way-segment
+            const double n = (double)soc * cfg.ws.sgSegs, r = cfg.ws.sgSleepRatio;
+            const double on = wsc.segOnCycles / n, aw = wsc.segAwakeCycles / n;
+            const double tagW = P_LEAK_TAG_MW / P_LEAK_WAY_MW;      // in ways
+            const double waysEq = (e.leakMw - P_LEAK_PERIPH_MW) / P_LEAK_WAY_MW;
+            e.leakMw = P_LEAK_PERIPH_MW + P_LEAK_WAY_MW *
+                (waysEq * (1.0 - tagW / cfg.ways) +
+                 tagW * (aw + r * (on - aw) + P_GATED_RATIO * (1.0 - on)));
+        }
         e.dynNj = (double)cnt.tagLookups * E_READ_PER_WAY_NJ +
                   (double)cnt.writeAcc * E_WRITE_NJ;
         e.dramNj = (double)(cnt.misses + cnt.writebacks +

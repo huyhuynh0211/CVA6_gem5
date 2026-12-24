@@ -10,6 +10,7 @@
 #include "base/logging.hh"
 #include "cva6_rtl/cva6_core_timing.hh"
 #include "cva6_rtl/cva6_l1_cache.hh"
+#include "cva6_rtl/cva6_real_cluster.hh"
 #include "cva6_rtl/cva6_shared_l2.hh"
 #include "sim/cur_tick.hh"
 #include "sim/sim_exit.hh"
@@ -61,7 +62,7 @@ void
 Cva6SocMonitor::init()
 {
     ClockedObject::init();
-    for (unsigned c = 0; c < numCores; c++)
+    for (unsigned c = 0; c < numCores && !cluster; c++)
         fatal_if(!cores[c] || !dcaches[c], "%s: core %d has no core_timing "
                  "or dcache registered (set their 'monitor' parameter)",
                  name(), c);
@@ -79,7 +80,7 @@ Cva6SocMonitor::cycleOf(Tick t) const
 uint64_t
 Cva6SocMonitor::instret(unsigned core) const
 {
-    return cores[core]->instret();
+    return cluster ? cluster->instret(core) : cores[core]->instret();
 }
 
 void
@@ -177,17 +178,25 @@ Cva6SocMonitor::finish(uint64_t soc_cycles, uint64_t tohost_value, bool pass)
                     ways, (unsigned)m.wayMask());
     }
     std::printf("%s Replacement      : L1D %s, L2 %s\n", tag,
-                dcaches[0]->replacement().c_str(),
+                cluster ? "random (HPDcache)" : dcaches[0]->replacement().c_str(),
                 cva6_rtl::replacementPolicyName(m.config().repl.policy));
     std::printf("%s SoC Cycles       : %" PRIu64 "\n", tag, soc_cycles);
     std::printf("%s Total 4-Core Inst: %" PRIu64 " (Aggregate IPC = %.4f)\n",
                 tag, insts, ipc);
     for (unsigned c = 0; c < numCores; c++) {
-        const auto &d = dcaches[c]->counters();
+        uint64_t l1d_acc, l1d_miss;
+        if (cluster) {
+            const auto &d = cluster->l1d(c);
+            l1d_acc = d.reads + d.writes;
+            l1d_miss = d.readMisses;
+        } else {
+            l1d_acc = dcaches[c]->counters().accesses;
+            l1d_miss = dcaches[c]->counters().misses;
+        }
         std::printf("  Core %u: insts=%" PRIu64 ", l1d_acc=%" PRIu64
                     ", l1d_miss=%" PRIu64 ", l2_acc=%" PRIu64 ", l2_hit=%" PRIu64
-                    ", l2_miss=%" PRIu64 "\n", c, instret(c), d.accesses,
-                    d.misses, c2.coreAcc[c], c2.coreHits[c], c2.coreMisses[c]);
+                    ", l2_miss=%" PRIu64 "\n", c, instret(c), l1d_acc,
+                    l1d_miss, c2.coreAcc[c], c2.coreHits[c], c2.coreMisses[c]);
     }
     std::printf("%s L2 Accesses      : %" PRIu64 " (Read=%" PRIu64 ", Write=%" PRIu64 ")\n",
                 tag, c2.accesses, c2.readAcc, c2.writeAcc);
@@ -218,17 +227,27 @@ Cva6SocMonitor::finish(uint64_t soc_cycles, uint64_t tohost_value, bool pass)
                 leak_nj, dram_nj, total_nj, checksum, roiStartCycle,
                 roi_cycles, roi_insts, roi_l2_acc, roi_l2_miss);
     if (ws_on) {
-        // Same field order as step3 sim_main_ws.cpp CSV_LINE
+        // Same field order as step3 sim_main_ws.cpp CSV_LINE (24 fields +
+        // flush_active_cycles, flush_port_cycles, demand_blocked_cycles +
+        // l2_mshr_merges, mshr_max_used, mshr_full_cycles, fill_port_cycles,
+        // demand_wait_fill_cycles, read_wait_cnt, read_wait_lat_sum)
         std::printf("WS_CSV_LINE,%s,%.2f,%" PRIu64 ",%" PRIu64 ",%.4f,%" PRIu64
                     ",%" PRIu64 ",%" PRIu64 ",%.2f,%" PRIu64 ",%" PRIu64 ",%" PRIu64
                     ",%" PRIu64 ",%" PRIu64 ",%.3f,%.2f,%.2f,%.2f,%.2f,0x%016" PRIx64
-                    ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 "\n",
+                    ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64
+                    ",%" PRIu64 ",%" PRIu64 ",%" PRIu64
+                    ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64
+                    ",%" PRIu64 ",%" PRIu64 "\n",
                     benchName.c_str(), en.avgWays, soc_cycles, insts, ipc,
                     c2.accesses, c2.hits, c2.misses, miss_rate, c2.writebacks,
                     wc.flushWritebacks, wc.epochs, wc.shutdowns, wc.wakeups,
                     leak_mw, dyn_nj, leak_nj, dram_nj, total_nj, checksum,
                     roiStartCycle, roi_cycles, roi_insts, roi_l2_acc,
-                    roi_l2_miss);
+                    roi_l2_miss, wc.flushActiveCycles, wc.flushPortCycles,
+                    wc.demandBlockedCycles, c2.mshrMerges, c2.mshrMaxUsed,
+                    c2.mshrFullCycles, c2.fillPortCycles,
+                    c2.demandWaitFillCycles, c2.readWaitCnt,
+                    c2.readWaitLatSum);
         if (policy == cva6_rtl::WsPolicy::PROFILE) {
             std::printf("WS_SCHEDULE");
             for (unsigned k : m.oracleSchedule())

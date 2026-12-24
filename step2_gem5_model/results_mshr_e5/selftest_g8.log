@@ -1,0 +1,246 @@
+# G8 directed tests (cva6_rtl_selftest --unit), 2026-12-11, commit 92f95a9
+# build: g++ -O2 -std=c++17 -Wall -Wextra -I step2_gem5_model/src/cva6_rtl selftest/cva6_rtl_selftest.cpp cva6_rtl_model.cc
+
+$ cva6_rtl_selftest --unit --l2-mshrs=8 --l2-victim-wb=10
+UNIT tests with N_MSHR 8, VICTIM_WB_CYCLES 10
+UNIT 1: read miss, clean victim
+  PASS grant                                        got      1 expected      1
+  PASS response - grant                             got     32 expected     32
+  PASS l2_misses                                    got      1 expected      1
+  PASS fill_port_cycles                             got      1 expected      1
+UNIT 2: read miss, dirty victim (1 way)
+  PASS write ack - grant                            got      1 expected      1
+  PASS read grant                                   got     41 expected     41
+  PASS read response - grant (32 + V)               got     42 expected     42
+  PASS normal_wb                                    got      1 expected      1
+  PASS fill_port_cycles (1 + 1 + V)                 got     12 expected     12
+UNIT 3: merge of two reads
+  PASS grant core 0                                 got      1 expected      1
+  PASS grant core 1                                 got      2 expected      2
+  PASS response core 0                              got     33 expected     33
+  PASS response core 1 (same fill)                  got     33 expected     33
+  PASS l2_misses                                    got      1 expected      1
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS l2_accesses = hits + misses + merges         got      2 expected      2
+  PASS read_wait_lat_sum                            got     63 expected     63
+UNIT 4: four misses, dirty victims, fills in a row
+  PASS grant read 0                                 got    101 expected    101
+  PASS response read 0                              got    143 expected    143
+  PASS grant read 1                                 got    102 expected    102
+  PASS response read 1                              got    154 expected    154
+  PASS grant read 2                                 got    103 expected    103
+  PASS response read 2                              got    165 expected    165
+  PASS grant read 3                                 got    104 expected    104
+  PASS response read 3                              got    176 expected    176
+  PASS normal_wb                                    got      4 expected      4
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 4)
+  PASS grant of write 5 (33 + N)                    got     37 expected     37
+  PASS mshr_full_cycles (5..33)                     got     29 expected     29
+  PASS demand_wait_fill_cycles (34..36)             got      3 expected      3
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 8)
+  PASS grant of write 9 (33 + N)                    got     41 expected     41
+  PASS mshr_full_cycles (9..33)                     got     25 expected     25
+  PASS demand_wait_fill_cycles (34..40)             got      7 expected      7
+  PASS mshr_max_used                                got      8 expected      8
+UNIT 6: flush yields to fills, starve unchanged
+  PASS grant of the late write                      got     32 expected     32
+  PASS fill cycles with flush slot or starve change got      0 expected      0
+  PASS fill cycles with flush active and starve > 0 got      4 expected      4
+  PASS starve during cycle 37 (kept over 33..36)    got      1 expected      1
+  PASS starve during cycle 38 (flush took 37)       got      0 expected      0
+UNIT 7: write miss + read merge, line dirty after fill
+  PASS read grant                                   got      2 expected      2
+  PASS read response                                got     33 expected     33
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS line dirty after fill                        got      1 expected      1
+UNIT 8: way_en drop held while fill_busy
+  PASS fill_busy during cycle 33 (eval edge)        got      1 expected      1
+  PASS way_en during cycle 34                       got  65535 expected  65535
+  PASS way_en during cycle 35                       got  32767 expected  32767
+  PASS flush active during cycle 37                 got      1 expected      1
+UNIT PASS (0 failed checks)
+
+$ cva6_rtl_selftest --unit --l2-mshrs=8 --l2-victim-wb=4
+UNIT tests with N_MSHR 8, VICTIM_WB_CYCLES 4
+UNIT 1: read miss, clean victim
+  PASS grant                                        got      1 expected      1
+  PASS response - grant                             got     32 expected     32
+  PASS l2_misses                                    got      1 expected      1
+  PASS fill_port_cycles                             got      1 expected      1
+UNIT 2: read miss, dirty victim (1 way)
+  PASS write ack - grant                            got      1 expected      1
+  PASS read grant                                   got     41 expected     41
+  PASS read response - grant (32 + V)               got     36 expected     36
+  PASS normal_wb                                    got      1 expected      1
+  PASS fill_port_cycles (1 + 1 + V)                 got      6 expected      6
+UNIT 3: merge of two reads
+  PASS grant core 0                                 got      1 expected      1
+  PASS grant core 1                                 got      2 expected      2
+  PASS response core 0                              got     33 expected     33
+  PASS response core 1 (same fill)                  got     33 expected     33
+  PASS l2_misses                                    got      1 expected      1
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS l2_accesses = hits + misses + merges         got      2 expected      2
+  PASS read_wait_lat_sum                            got     63 expected     63
+UNIT 4: four misses, dirty victims, fills in a row
+  PASS grant read 0                                 got    101 expected    101
+  PASS response read 0                              got    137 expected    137
+  PASS grant read 1                                 got    102 expected    102
+  PASS response read 1                              got    142 expected    142
+  PASS grant read 2                                 got    103 expected    103
+  PASS response read 2                              got    147 expected    147
+  PASS grant read 3                                 got    104 expected    104
+  PASS response read 3                              got    152 expected    152
+  PASS normal_wb                                    got      4 expected      4
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 4)
+  PASS grant of write 5 (33 + N)                    got     37 expected     37
+  PASS mshr_full_cycles (5..33)                     got     29 expected     29
+  PASS demand_wait_fill_cycles (34..36)             got      3 expected      3
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 8)
+  PASS grant of write 9 (33 + N)                    got     41 expected     41
+  PASS mshr_full_cycles (9..33)                     got     25 expected     25
+  PASS demand_wait_fill_cycles (34..40)             got      7 expected      7
+  PASS mshr_max_used                                got      8 expected      8
+UNIT 6: flush yields to fills, starve unchanged
+  PASS grant of the late write                      got     32 expected     32
+  PASS fill cycles with flush slot or starve change got      0 expected      0
+  PASS fill cycles with flush active and starve > 0 got      4 expected      4
+  PASS starve during cycle 37 (kept over 33..36)    got      1 expected      1
+  PASS starve during cycle 38 (flush took 37)       got      0 expected      0
+UNIT 7: write miss + read merge, line dirty after fill
+  PASS read grant                                   got      2 expected      2
+  PASS read response                                got     33 expected     33
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS line dirty after fill                        got      1 expected      1
+UNIT 8: way_en drop held while fill_busy
+  PASS fill_busy during cycle 33 (eval edge)        got      1 expected      1
+  PASS way_en during cycle 34                       got  65535 expected  65535
+  PASS way_en during cycle 35                       got  32767 expected  32767
+  PASS flush active during cycle 37                 got      1 expected      1
+UNIT PASS (0 failed checks)
+
+$ cva6_rtl_selftest --unit --l2-mshrs=16 --l2-victim-wb=4
+UNIT tests with N_MSHR 16, VICTIM_WB_CYCLES 4
+UNIT 1: read miss, clean victim
+  PASS grant                                        got      1 expected      1
+  PASS response - grant                             got     32 expected     32
+  PASS l2_misses                                    got      1 expected      1
+  PASS fill_port_cycles                             got      1 expected      1
+UNIT 2: read miss, dirty victim (1 way)
+  PASS write ack - grant                            got      1 expected      1
+  PASS read grant                                   got     41 expected     41
+  PASS read response - grant (32 + V)               got     36 expected     36
+  PASS normal_wb                                    got      1 expected      1
+  PASS fill_port_cycles (1 + 1 + V)                 got      6 expected      6
+UNIT 3: merge of two reads
+  PASS grant core 0                                 got      1 expected      1
+  PASS grant core 1                                 got      2 expected      2
+  PASS response core 0                              got     33 expected     33
+  PASS response core 1 (same fill)                  got     33 expected     33
+  PASS l2_misses                                    got      1 expected      1
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS l2_accesses = hits + misses + merges         got      2 expected      2
+  PASS read_wait_lat_sum                            got     63 expected     63
+UNIT 4: four misses, dirty victims, fills in a row
+  PASS grant read 0                                 got    101 expected    101
+  PASS response read 0                              got    137 expected    137
+  PASS grant read 1                                 got    102 expected    102
+  PASS response read 1                              got    142 expected    142
+  PASS grant read 2                                 got    103 expected    103
+  PASS response read 2                              got    147 expected    147
+  PASS grant read 3                                 got    104 expected    104
+  PASS response read 3                              got    152 expected    152
+  PASS normal_wb                                    got      4 expected      4
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 4)
+  PASS grant of write 5 (33 + N)                    got     37 expected     37
+  PASS mshr_full_cycles (5..33)                     got     29 expected     29
+  PASS demand_wait_fill_cycles (34..36)             got      3 expected      3
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 16)
+  PASS grant of write 17 (33 + N)                   got     49 expected     49
+  PASS mshr_full_cycles (17..33)                    got     17 expected     17
+  PASS demand_wait_fill_cycles (34..48)             got     15 expected     15
+  PASS mshr_max_used                                got     16 expected     16
+UNIT 6: flush yields to fills, starve unchanged
+  PASS grant of the late write                      got     32 expected     32
+  PASS fill cycles with flush slot or starve change got      0 expected      0
+  PASS fill cycles with flush active and starve > 0 got      4 expected      4
+  PASS starve during cycle 37 (kept over 33..36)    got      1 expected      1
+  PASS starve during cycle 38 (flush took 37)       got      0 expected      0
+UNIT 7: write miss + read merge, line dirty after fill
+  PASS read grant                                   got      2 expected      2
+  PASS read response                                got     33 expected     33
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS line dirty after fill                        got      1 expected      1
+UNIT 8: way_en drop held while fill_busy
+  PASS fill_busy during cycle 33 (eval edge)        got      1 expected      1
+  PASS way_en during cycle 34                       got  65535 expected  65535
+  PASS way_en during cycle 35                       got  32767 expected  32767
+  PASS flush active during cycle 37                 got      1 expected      1
+UNIT PASS (0 failed checks)
+
+$ cva6_rtl_selftest --unit --l2-mshrs=32 --l2-victim-wb=4
+UNIT tests with N_MSHR 32, VICTIM_WB_CYCLES 4
+UNIT 1: read miss, clean victim
+  PASS grant                                        got      1 expected      1
+  PASS response - grant                             got     32 expected     32
+  PASS l2_misses                                    got      1 expected      1
+  PASS fill_port_cycles                             got      1 expected      1
+UNIT 2: read miss, dirty victim (1 way)
+  PASS write ack - grant                            got      1 expected      1
+  PASS read grant                                   got     41 expected     41
+  PASS read response - grant (32 + V)               got     36 expected     36
+  PASS normal_wb                                    got      1 expected      1
+  PASS fill_port_cycles (1 + 1 + V)                 got      6 expected      6
+UNIT 3: merge of two reads
+  PASS grant core 0                                 got      1 expected      1
+  PASS grant core 1                                 got      2 expected      2
+  PASS response core 0                              got     33 expected     33
+  PASS response core 1 (same fill)                  got     33 expected     33
+  PASS l2_misses                                    got      1 expected      1
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS l2_accesses = hits + misses + merges         got      2 expected      2
+  PASS read_wait_lat_sum                            got     63 expected     63
+UNIT 4: four misses, dirty victims, fills in a row
+  PASS grant read 0                                 got    101 expected    101
+  PASS response read 0                              got    137 expected    137
+  PASS grant read 1                                 got    102 expected    102
+  PASS response read 1                              got    142 expected    142
+  PASS grant read 2                                 got    103 expected    103
+  PASS response read 2                              got    147 expected    147
+  PASS grant read 3                                 got    104 expected    104
+  PASS response read 3                              got    152 expected    152
+  PASS normal_wb                                    got      4 expected      4
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 4)
+  PASS grant of write 5 (33 + N)                    got     37 expected     37
+  PASS mshr_full_cycles (5..33)                     got     29 expected     29
+  PASS demand_wait_fill_cycles (34..36)             got      3 expected      3
+  PASS mshr_max_used                                got      4 expected      4
+UNIT 5: MSHR full (N_MSHR 32)
+  PASS grant of write 33 (33 + N)                   got     65 expected     65
+  PASS mshr_full_cycles (33..33)                    got      1 expected      1
+  PASS demand_wait_fill_cycles (34..64)             got     31 expected     31
+  PASS mshr_max_used                                got     32 expected     32
+UNIT 6: flush yields to fills, starve unchanged
+  PASS grant of the late write                      got     32 expected     32
+  PASS fill cycles with flush slot or starve change got      0 expected      0
+  PASS fill cycles with flush active and starve > 0 got      4 expected      4
+  PASS starve during cycle 37 (kept over 33..36)    got      1 expected      1
+  PASS starve during cycle 38 (flush took 37)       got      0 expected      0
+UNIT 7: write miss + read merge, line dirty after fill
+  PASS read grant                                   got      2 expected      2
+  PASS read response                                got     33 expected     33
+  PASS l2_mshr_merges                               got      1 expected      1
+  PASS line dirty after fill                        got      1 expected      1
+UNIT 8: way_en drop held while fill_busy
+  PASS fill_busy during cycle 33 (eval edge)        got      1 expected      1
+  PASS way_en during cycle 34                       got  65535 expected  65535
+  PASS way_en during cycle 35                       got  32767 expected  32767
+  PASS flush active during cycle 37                 got      1 expected      1
+UNIT PASS (0 failed checks)

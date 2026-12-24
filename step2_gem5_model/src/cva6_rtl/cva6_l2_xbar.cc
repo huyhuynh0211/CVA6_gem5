@@ -7,6 +7,7 @@
 #include "base/cprintf.hh"
 #include "base/logging.hh"
 #include "base/trace.hh"
+#include "cva6_rtl/cva6_shared_l2.hh"
 #include "debug/Cva6Rtl.hh"
 
 namespace gem5
@@ -17,6 +18,7 @@ Cva6L2XBar::Cva6L2XBar(const Cva6L2XBarParams &p)
       numCores(p.num_cores),
       kernel(*this, name()),
       memSidePort(name() + ".mem_side", this),
+      l2cache(p.l2cache),
       held(p.num_cores, nullptr),
       arbiter(kernel, clockPeriod(), p.num_cores,
               [this](unsigned core) { forwardToL2(core); }),
@@ -34,6 +36,10 @@ Cva6L2XBar::Cva6L2XBar(const Cva6L2XBarParams &p)
         dataPorts.emplace_back(new CpuSidePort(
             csprintf("%s.data_ports[%d]", name(), c), this, c, false));
     }
+    // L2 internal port arbiter: a fill, the flush engine or a full MSHR
+    // may take the grant cycle
+    if (l2cache)
+        arbiter.setGate([this] { return l2cache->portBlocked(); });
 }
 
 Port &
@@ -113,6 +119,7 @@ Cva6L2XBar::preDumpStats()
         stats.grants[c] = arbiter.grants(c);
     stats.busyCycles = arbiter.busyCycles();
     stats.conflictCycles = arbiter.conflictCycles();
+    stats.blockedCycles = arbiter.blockedCycles();
 }
 
 // --- ports ------------------------------------------------------------------
@@ -186,6 +193,9 @@ Cva6L2XBar::XBarStats::XBarStats(statistics::Group *parent,
                "Cycles with at least one waiting request"),
       ADD_STAT(conflictCycles, statistics::units::Cycle::get(),
                "Cycles with more than one waiting request"),
+      ADD_STAT(blockedCycles, statistics::units::Cycle::get(),
+               "Cycles without a grant: L2 port taken (fill, flush) or "
+               "MSHR full"),
       ADD_STAT(invalidationBroadcasts, statistics::units::Count::get(),
                "L2 write invalidations broadcast to the other L1Ds")
 {

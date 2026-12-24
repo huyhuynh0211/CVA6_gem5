@@ -119,6 +119,12 @@ class Cva6L2XBar(ClockedObject):
     )
     mem_side = RequestPort("To l2cache.cpu_side")
     num_cores = Param.Unsigned(4, "Number of core tiles")
+    l2cache = Param.Cva6SharedL2(
+        NULL,
+        "Shared L2 asked before every grant whether its port is free (not "
+        "taken by a fill or the flush engine, MSHR not full); NULL = never "
+        "blocked (l2_port_arb = 0 and l2_model = 0 only)",
+    )
 
 
 class Cva6SharedL2(ClockedObject):
@@ -149,7 +155,8 @@ class Cva6SharedL2(ClockedObject):
         "none",
         "Way shutdown: none (step-1 L2, way_mask fixed), static (way_mask "
         "through the step-3 controller), atd_dirty_aware (step-3 RTL), "
-        "selective_ways, way_util, atd_edp, profile, oracle",
+        "selective_ways, way_util, atd_edp, footprint_guard, seg_guard, "
+        "profile, oracle",
     )
     ws_epoch_accesses = Param.Unsigned(2048, "EPOCH_ACCESSES")
     ws_min_ways = Param.Unsigned(2, "MIN_ACTIVE_WAYS")
@@ -160,6 +167,32 @@ class Cva6SharedL2(ClockedObject):
     )
     ws_atd_stream_ways = Param.Unsigned(
         4, "atd_dirty_aware: ways of a streaming epoch (< 5% ATD reuse, RTL 4)"
+    )
+    ws_fg_start_ways = Param.Unsigned(
+        2, "footprint_guard: ways powered after reset (FG_START_WAYS)"
+    )
+    ws_fg_step = Param.Unsigned(1, "footprint_guard: ways per wakeup (FG_STEP)")
+    ws_fg_grow = Param.Unsigned(
+        1, "footprint_guard: evictions of a valid line per wakeup (FG_GROW_T)"
+    )
+    ws_sg_segs = Param.Unsigned(32, "seg_guard: set segments per way (SG_SEGS)")
+    ws_sg_start = Param.Unsigned(
+        0, "seg_guard: ways powered per segment after reset (SG_START)"
+    )
+    ws_sg_sleep_idle = Param.Unsigned(
+        256, "seg_guard: idle cycles before retention sleep, 0 = never"
+    )
+    ws_sg_sleep_wake = Param.Unsigned(
+        2, "seg_guard: extra cycles of the access that wakes a segment"
+    )
+    ws_sg_sleep_next = Param.Unsigned(
+        4, "seg_guard: last sets of a segment that also wake the next one"
+    )
+    ws_sg_sleep_shift = Param.Unsigned(
+        8, "seg_guard: 1 delay cycle allowed per 2^n cycles, 0 = no limit"
+    )
+    ws_sg_sleep_ratio = Param.Float(
+        0.5, "seg_guard: leakage of a sleeping way-segment / awake"
     )
     ws_sw_high = Param.Float(0.045, "selective_ways: miss rate to add ways")
     ws_sw_low = Param.Float(0.020, "selective_ways: miss rate to remove ways")
@@ -177,4 +210,53 @@ class Cva6SharedL2(ClockedObject):
         0, "oracle: ways added to every schedule entry"
     )
     ws_trace = Param.Bool(False, "Print the ways chosen at every epoch")
+    l2_port_arb = Param.Unsigned(
+        0,
+        "PORT_ARB: 0 = flush beside demand (earlier model), 1 = one "
+        "tag/data port shared by demand and the flush engine",
+    )
+    l2_flush_sets = Param.Unsigned(
+        16, "FLUSH_SETS: sets scanned per flush slot (1, 2, 4, 8, 16)"
+    )
+    l2_flush_wb_cycles = Param.Unsigned(
+        0, "FLUSH_WB_CYCLES: port cycles per dirty line written back (0-15)"
+    )
+    l2_flush_starve = Param.Unsigned(
+        16,
+        "FLUSH_STARVE_K: cycles the flush may lose the port before it is "
+        "forced (0 = flush always first, max 255)",
+    )
+    l2_model = Param.Unsigned(
+        0,
+        "L2_MODEL: 0 = lookup, fill and write-back in the grant cycle "
+        "(steps 1-3); 1 = MSHR + fill engine, port shared by fill > demand "
+        "> flush (needs l2_port_arb = 1 and ws_policy != none)",
+    )
+    l2_mshrs = Param.Unsigned(8, "N_MSHR: MSHR entries (4, 8, 16, 32)")
+    l2_syn = Param.Bool(
+        False, "timing of the synthesizable L2 (step3_cva6_rtl/rtl_syn), "
+        "l2_model 1")
+    l2_fill_wr_cycles = Param.Unsigned(
+        1, "port slots of a fill write (1-8), l2_model 1")
+    l2_victim_wb_cycles = Param.Unsigned(
+        10,
+        "VICTIM_WB_CYCLES: port slots to read a dirty victim before the "
+        "fill write (0-15; 10 = step-1 DRAM_WB_LAT without contention)",
+    )
+    monitor = Param.Cva6SocMonitor(NULL, "SoC monitor")
+
+
+# Cluster with the real CVA6 (step1_baseline/cva6_real, step3_cva6_rtl/
+# cva6_real) instead of the core tile: takes the place of Cva6CoreTiming, the
+# L1 caches and Cva6L2XBar, and drives the model of l2cache.
+class Cva6RealCluster(ClockedObject):
+    type = "Cva6RealCluster"
+    cxx_header = "cva6_rtl/cva6_real_cluster.hh"
+    cxx_class = "gem5::Cva6RealCluster"
+
+    inst_ports = VectorResponsePort("From cpu[i].icache_port, in core order")
+    data_ports = VectorResponsePort("From cpu[i].dcache_port, in core order")
+    mem_side = RequestPort("To membus (functional accesses)")
+    system = Param.System(Parent.any, "System (registers, memory map)")
+    l2cache = Param.Cva6SharedL2("Shared L2, its cpu_side stays unconnected")
     monitor = Param.Cva6SocMonitor(NULL, "SoC monitor")

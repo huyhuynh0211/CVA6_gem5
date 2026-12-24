@@ -17,7 +17,7 @@ PY="${PY:-$( [[ -x "${ROOT_DIR}/.venv/bin/python" ]] && echo "${ROOT_DIR}/.venv/
 
 mkdir -p "${LOGS_DIR}"
 g++ -O2 -std=c++17 -I"${SRC}" "${SRC}/selftest/rtl_engine_selftest.cpp" "${SRC}/cva6_rtl_engine.cc" -o "${BIN}"
-for elf in "${ROOT_DIR}"/step1_baseline/benchmarks/build/bm*.elf; do
+for elf in "${ROOT_DIR}"/step1_baseline/benchmarks/build_noclear/bm*.elf; do
     bm="$(basename "${elf}" .elf)"
     "${BIN}" "${elf}" "${WAYS}" > "${LOGS_DIR}/${bm}_w${WAYS}.log" || echo "[WARN] ${bm} did not finish"
     head -1 "${LOGS_DIR}/${bm}_w${WAYS}.log"

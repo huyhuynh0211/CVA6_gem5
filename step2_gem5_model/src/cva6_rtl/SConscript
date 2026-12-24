@@ -6,9 +6,11 @@ Import('*')
 
 SimObject('Cva6Rtl.py', sim_objects=[
     'Cva6SocMonitor', 'Cva6CoreTiming', 'Cva6L1ICache', 'Cva6L1DCache',
-    'Cva6L2XBar', 'Cva6SharedL2'])
+    'Cva6L2XBar', 'Cva6SharedL2', 'Cva6RealCluster'])
 
 Source('cva6_rtl_model.cc')
+Source('cva6_real_model.cc')
+Source('cva6_real_cluster.cc')
 Source('cva6_soc_monitor.cc')
 Source('cva6_core_timing.cc')
 Source('cva6_l1_cache.cc')

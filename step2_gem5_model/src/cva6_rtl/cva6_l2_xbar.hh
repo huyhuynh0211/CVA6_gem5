@@ -25,6 +25,8 @@
 namespace gem5
 {
 
+class Cva6SharedL2;
+
 class Cva6L2XBar : public ClockedObject
 {
   public:
@@ -76,6 +78,7 @@ class Cva6L2XBar : public ClockedObject
     std::vector<std::unique_ptr<CpuSidePort>> instPorts;
     std::vector<std::unique_ptr<CpuSidePort>> dataPorts;
     MemSidePort memSidePort;
+    Cva6SharedL2 *l2cache;
     std::vector<PacketPtr> held;
     cva6_rtl::L2ArbiterModel arbiter;
 
@@ -90,6 +93,7 @@ class Cva6L2XBar : public ClockedObject
         statistics::Vector grants;
         statistics::Scalar busyCycles;
         statistics::Scalar conflictCycles;
+        statistics::Scalar blockedCycles;
         statistics::Scalar invalidationBroadcasts;
     } stats;
 };

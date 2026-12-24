@@ -66,7 +66,7 @@ fontsize=14;
 label="workload \n: RiscvBareMetal";
 shape=box;
 style="rounded, filled";
-tooltip="auto_reset_vect&#61;true&#10;\bare_metal&#61;true&#10;\bootloader&#61;/home/huyhuynh/Documents/workspace/Gem5xCVA6/step1_baseline/benchmarks/build/bm04_spmv.elf&#10;\eventq_index&#61;0&#10;\remote_gdb_port&#61;#7000&#10;\reset_vect&#61;0&#10;\semihosting&#61;Null&#10;\wait_for_remote_gdb&#61;false";
+tooltip="auto_reset_vect&#61;true&#10;\bare_metal&#61;true&#10;\bootloader&#61;/home/huyhuynh/Documents/workspace/Gem5xCVA6/step1_baseline/benchmarks/build_noclear/bm04_spmv.elf&#10;\eventq_index&#61;0&#10;\remote_gdb_port&#61;#7000&#10;\reset_vect&#61;0&#10;\semihosting&#61;Null&#10;\wait_for_remote_gdb&#61;false";
 }
 
 subgraph cluster_system_soc_monitor {
@@ -102,7 +102,7 @@ fontsize=14;
 label="l2bus \n: Cva6L2XBar";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\eventq_index&#61;0&#10;\num_cores&#61;4&#10;\power_model&#61;&#10;\power_state&#61;system.l2bus.power_state";
+tooltip="clk_domain&#61;system.clk_domain&#10;\eventq_index&#61;0&#10;\l2cache&#61;system.l2cache&#10;\num_cores&#61;4&#10;\power_model&#61;&#10;\power_state&#61;system.l2bus.power_state";
 system_l2bus_inst_ports [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=inst_ports, shape=box, style="rounded, filled"];
 system_l2bus_data_ports [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=data_ports, shape=box, style="rounded, filled"];
 system_l2bus_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
@@ -129,7 +129,7 @@ fontsize=14;
 label="l2cache \n: Cva6SharedL2";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\dram_miss_latency&#61;28&#10;\dram_wb_latency&#61;10&#10;\eventq_index&#61;0&#10;\hit_latency&#61;4&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\num_cores&#61;4&#10;\power_model&#61;&#10;\power_state&#61;system.l2cache.power_state&#10;\replacement_policy&#61;fifo&#10;\sets&#61;512&#10;\system&#61;system&#10;\way_mask&#61;65535&#10;\ways&#61;16";
+tooltip="clk_domain&#61;system.clk_domain&#10;\dram_miss_latency&#61;28&#10;\dram_wb_latency&#61;10&#10;\eventq_index&#61;0&#10;\hit_latency&#61;4&#10;\l2_flush_sets&#61;16&#10;\l2_flush_starve&#61;16&#10;\l2_flush_wb_cycles&#61;0&#10;\l2_model&#61;0&#10;\l2_mshrs&#61;8&#10;\l2_port_arb&#61;0&#10;\l2_victim_wb_cycles&#61;10&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\num_cores&#61;4&#10;\power_model&#61;&#10;\power_state&#61;system.l2cache.power_state&#10;\replacement_policy&#61;fifo&#10;\replacement_seed&#61;0&#10;\sets&#61;512&#10;\system&#61;system&#10;\way_mask&#61;65535&#10;\ways&#61;16&#10;\ws_atd_retain&#61;985&#10;\ws_atd_stream_ways&#61;4&#10;\ws_budget&#61;0.01&#10;\ws_dirty_guard&#61;96&#10;\ws_epoch_accesses&#61;2048&#10;\ws_fg_grow&#61;1&#10;\ws_fg_start_ways&#61;2&#10;\ws_fg_step&#61;1&#10;\ws_min_ways&#61;2&#10;\ws_miss_penalty&#61;28&#10;\ws_policy&#61;none&#10;\ws_schedule&#61;&#10;\ws_schedule_margin&#61;0&#10;\ws_sg_segs&#61;32&#10;\ws_sg_sleep_idle&#61;256&#10;\ws_sg_sleep_next&#61;4&#10;\ws_sg_sleep_ratio&#61;0.5&#10;\ws_sg_sleep_shift&#61;8&#10;\ws_sg_sleep_wake&#61;2&#10;\ws_sg_start&#61;0&#10;\ws_sw_high&#61;0.045&#10;\ws_sw_low&#61;0.02&#10;\ws_trace&#61;false&#10;\ws_wakeup_cycles&#61;6&#10;\ws_wu_miss&#61;0.04";
 system_l2cache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_l2cache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_l2cache_power_state {
@@ -377,7 +377,7 @@ fontsize=14;
 label="icache \n: Cva6L1ICache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;0&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu0.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;0&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu0.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
 system_cpu0_icache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu0_icache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu0_icache_power_state {
@@ -403,7 +403,7 @@ fontsize=14;
 label="dcache \n: Cva6L1DCache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;0&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu0.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;0&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu0.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
 system_cpu0_dcache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu0_dcache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu0_dcache_power_state {
@@ -651,7 +651,7 @@ fontsize=14;
 label="icache \n: Cva6L1ICache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;1&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu1.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;1&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu1.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
 system_cpu1_icache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu1_icache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu1_icache_power_state {
@@ -677,7 +677,7 @@ fontsize=14;
 label="dcache \n: Cva6L1DCache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;1&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu1.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;1&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu1.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
 system_cpu1_dcache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu1_dcache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu1_dcache_power_state {
@@ -925,7 +925,7 @@ fontsize=14;
 label="icache \n: Cva6L1ICache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;2&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu2.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;2&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu2.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
 system_cpu2_icache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu2_icache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu2_icache_power_state {
@@ -951,7 +951,7 @@ fontsize=14;
 label="dcache \n: Cva6L1DCache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;2&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu2.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;2&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu2.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
 system_cpu2_dcache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu2_dcache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu2_dcache_power_state {
@@ -1199,7 +1199,7 @@ fontsize=14;
 label="icache \n: Cva6L1ICache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;3&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu3.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;3&#10;\eventq_index&#61;0&#10;\line_bytes&#61;64&#10;\power_model&#61;&#10;\power_state&#61;system.cpu3.icache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;4";
 system_cpu3_icache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu3_icache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu3_icache_power_state {
@@ -1225,7 +1225,7 @@ fontsize=14;
 label="dcache \n: Cva6L1DCache";
 shape=box;
 style="rounded, filled";
-tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;3&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu3.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
+tooltip="clk_domain&#61;system.clk_domain&#10;\core_id&#61;3&#10;\eventq_index&#61;0&#10;\hit_latency&#61;1&#10;\line_bytes&#61;64&#10;\monitor&#61;system.soc_monitor&#10;\power_model&#61;&#10;\power_state&#61;system.cpu3.dcache.power_state&#10;\replacement_policy&#61;round_robin&#10;\replacement_seed&#61;0&#10;\sets&#61;64&#10;\system&#61;system&#10;\ways&#61;8";
 system_cpu3_dcache_cpu_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=cpu_side, shape=box, style="rounded, filled"];
 system_cpu3_dcache_mem_side [color="#000000", fillcolor="#94918b", fontcolor="#000000", fontname=Arial, fontsize=14, label=mem_side, shape=box, style="rounded, filled"];
 subgraph cluster_system_cpu3_dcache_power_state {

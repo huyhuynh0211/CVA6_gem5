@@ -24,8 +24,8 @@ if [[ "${L1_REPL}/${L2_REPL}" != "round_robin/fifo" ]]; then
     TAG="selftest_${L1_REPL}_${L2_REPL}"
 fi
 mkdir -p "${LOGS_DIR}"
-g++ -O2 -std=c++17 -I"${SRC}" "${SRC}/selftest/cva6_rtl_selftest.cpp" "${SRC}/cva6_rtl_model.cc" -o "${BIN}"
-for elf in "${ROOT_DIR}"/step1_baseline/benchmarks/build/bm*.elf; do
+g++ -O2 -std=c++17 -I"${SRC}" "${SRC}/selftest/cva6_rtl_selftest.cpp" "${SRC}/cva6_rtl_model.cc" "${SRC}/cva6_real_model.cc" -o "${BIN}"
+for elf in "${ROOT_DIR}"/step1_baseline/benchmarks/build_noclear/bm*.elf; do
     bm="$(basename "${elf}" .elf)"
     "${BIN}" "${elf}" "${WAYS}" "${L1_REPL}" "${L2_REPL}" > "${LOGS_DIR}/${bm}_w${WAYS}.log" || echo "[WARN] ${bm} did not finish"
     sed -n 2p "${LOGS_DIR}/${bm}_w${WAYS}.log"

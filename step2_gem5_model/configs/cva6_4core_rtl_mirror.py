@@ -1,6 +1,6 @@
 # Gem5xCVA6 - gem5 model calibrated to the Step-1 RTL baseline.
 #
-# Runs the SAME bare-metal ELF as the RTL (step1_baseline/benchmarks/build/*.elf)
+# Runs the SAME bare-metal ELF as the RTL (step1_baseline/benchmarks/build_noclear/*.elf)
 # in gem5 full-system bare-metal mode on 4 RiscvTimingSimpleCPU cores, with the
 # classic caches replaced by Cva6RtlMirror: an RTL-calibrated model of the
 # CVA6 core tile timing, the tag-only L1I/L1D, the round-robin L2 crossbar and
@@ -9,7 +9,7 @@
 # Usage (after apply_rtl_mirror_patch.py + scons build/RISCV/gem5.fast):
 #   gem5/build/RISCV/gem5.fast -d m5out/bm01 \
 #       step2_gem5_model/configs/cva6_4core_rtl_mirror.py \
-#       --elf step1_baseline/benchmarks/build/bm01_coremark.elf --l2-ways 16
+#       --elf step1_baseline/benchmarks/build_noclear/bm01_coremark.elf --l2-ways 16
 #
 # The run prints the same "CSV_LINE,..." as the RTL testbench (sim_main.cpp).
 
@@ -53,7 +53,7 @@ def elf_symbols(path, wanted):
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--elf", required=True,
-                    help="bare-metal ELF from step1_baseline/benchmarks/build")
+                    help="bare-metal ELF from step1_baseline/benchmarks/build_noclear")
 parser.add_argument("--l2-ways", type=int, default=16,
                     help="number of enabled L2 ways (low ways first, like "
                          "+L2_WAYS in the RTL testbench)")
