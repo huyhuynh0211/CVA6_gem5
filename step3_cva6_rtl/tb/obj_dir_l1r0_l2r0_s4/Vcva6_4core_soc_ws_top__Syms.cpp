@@ -18,7 +18,7 @@ Vcva6_4core_soc_ws_top__Syms::Vcva6_4core_soc_ws_top__Syms(VerilatedContext* con
     , TOP{this, namep}
 {
         // Check resources
-        Verilated::stackCheck(5151);
+        Verilated::stackCheck(5159);
     // Configure time unit / time precision
     _vm_contextp__->timeunit(-12);
     _vm_contextp__->timeprecision(-12);

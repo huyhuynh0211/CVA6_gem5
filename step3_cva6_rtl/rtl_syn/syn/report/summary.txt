@@ -1,0 +1,18 @@
+l2_subsystem: Yosys + ABC, Nangate 45 nm typical, no layout
+problems found by `check`: 0   latches: 0
+flip-flops: 33993
+  behind clock gates: 33517 (2172 gates)
+   18432  valid, dirty, FIFO pointer of 512 sets
+    9216  MSHR: line data and written bytes
+     784  MSHR: addresses and state
+     599  L2 pipeline, fill engine, answers
+    2212  write-back buffers
+    2310  AXI slave, AMO, LR/SC
+     435  segment power controller
+       5  other
+standard cells: 0.436 mm2, of which flip-flops 0.170 mm2
+SRAM: 128 x l2_sram_128x256 (CACTI 7.0 at 45 nm: 0.0192 mm2 each)
+SRAM: 32 x l2_sram_64x100 (CACTI 7.0 at 45 nm: 0.0042 mm2 each)
+SRAM total: 2.596 mm2
+timing (cells only, no wires, clock uncertainty 5%): slack -0.36 ns at 1.00 ns -> period 1.36 ns
+  worst path: miss_set[0] -> i_power.wq_q[39]

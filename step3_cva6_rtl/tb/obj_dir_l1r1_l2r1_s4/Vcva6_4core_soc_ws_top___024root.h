@@ -22,16 +22,17 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__l1_inval_valid;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__l1_inval_src_core;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__arb_rr_q;
-        CData/*1:0*/ cva6_4core_soc_ws_top__DOT__arb_grant_id_q;
-        CData/*0:0*/ cva6_4core_soc_ws_top__DOT__arb_req_valid;
+        CData/*0:0*/ cva6_4core_soc_ws_top__DOT__arb_cand_valid;
+        CData/*0:0*/ cva6_4core_soc_ws_top__DOT__l2_flush_take;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__arb_req_core;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__arb_req_write;
-        CData/*0:0*/ cva6_4core_soc_ws_top__DOT__l2_resp_valid;
+        CData/*3:0*/ cva6_4core_soc_ws_top__DOT__l2_resp_valid;
         CData/*5:0*/ cva6_4core_soc_ws_top__DOT__l2_resp_latency;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__ws_flush_req;
         CData/*3:0*/ cva6_4core_soc_ws_top__DOT__ws_flush_way;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__ws_flush_done;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q;
+        CData/*0:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__hold_q;
         CData/*4:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q;
         CData/*4:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__target_ways_q;
         CData/*3:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__wakeup_cnt_q;
@@ -43,6 +44,10 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q;
         CData/*3:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q;
         CData/*4:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt;
+        CData/*7:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__wb_left_q;
+        CData/*7:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__starve_q;
+        CData/*0:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__resp_q;
+        CData/*1:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__resp_core_q;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__hit_found;
         CData/*3:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__hit_way;
         CData/*3:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__victim_way;
@@ -75,13 +80,13 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_repl_fill;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_drrip_victim;
         CData/*2:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_drrip_victim;
+    };
+    struct {
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__unnamedblk3__DOT__take;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT____VdfgRegularize_h19e0e08b_1_6;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__age;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__role;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__use_brrip;
-    };
-    struct {
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__ins_rrpv;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__age;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__role;
@@ -141,13 +146,13 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1d_repl_fill;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_drrip_victim;
         CData/*2:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1d_drrip_victim;
+    };
+    struct {
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__unnamedblk3__DOT__take;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT____VdfgRegularize_h95dbd4e0_1_6;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__age;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__role;
         CData/*0:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__use_brrip;
-    };
-    struct {
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__ins_rrpv;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__age;
         CData/*1:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__role;
@@ -194,6 +199,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q;
         CData/*3:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q;
         CData/*5:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q;
+        CData/*7:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__wb_left_q;
+        CData/*7:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__starve_q;
         CData/*5:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__stall_cnt_q;
         CData/*5:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__stall_cnt_q;
         CData/*5:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__stall_cnt_q;
@@ -205,6 +212,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*7:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__dram_mem__v2;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__dram_mem__v2;
         CData/*7:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__dram_mem__v3;
+    };
+    struct {
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__dram_mem__v3;
         CData/*7:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__dram_mem__v4;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__dram_mem__v4;
@@ -212,8 +221,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__dram_mem__v5;
         CData/*7:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__dram_mem__v6;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__dram_mem__v6;
-    };
-    struct {
         CData/*7:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__dram_mem__v7;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__dram_mem__v7;
         CData/*7:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__dram_mem__v8;
@@ -271,6 +278,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v3;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v4;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v5;
+    };
+    struct {
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v6;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v7;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v8;
@@ -278,8 +287,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v10;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v11;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v12;
-    };
-    struct {
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v13;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v14;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q__v15;
@@ -299,9 +306,11 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v3;
         CData/*3:0*/ __VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v4;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v4;
+        CData/*3:0*/ __VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v6;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v7;
+        CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v8;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_valid__v0;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_valid__v0;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_valid__v1;
@@ -335,6 +344,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*1:0*/ __VdlyDim0__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_tag__v0;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_tag__v0;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_rr__v1;
+    };
+    struct {
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__rf_q__v1;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v0;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v0;
@@ -344,8 +355,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v2;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v3;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v3;
-    };
-    struct {
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v4;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v4;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_valid__v5;
@@ -401,6 +410,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*5:0*/ __VdlyDim0__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_rr__v0;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_rr__v0;
         CData/*1:0*/ __VdlyDim0__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_valid__v0;
+    };
+    struct {
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_valid__v0;
         CData/*1:0*/ __VdlyDim0__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_tag__v0;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_tag__v0;
@@ -410,8 +421,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v0;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v0;
         CData/*1:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v1;
-    };
-    struct {
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v1;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v1;
         CData/*1:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v2;
@@ -467,6 +476,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__l1i_rr__v1;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__rf_q__v1;
         CData/*2:0*/ __VdlyDim0__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v0;
+    };
+    struct {
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v0;
         CData/*0:0*/ __VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v0;
         CData/*1:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v1;
@@ -476,8 +487,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v2;
         CData/*1:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v3;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v3;
-    };
-    struct {
         CData/*1:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v4;
         CData/*5:0*/ __VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v4;
         CData/*1:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q__v5;
@@ -501,6 +510,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         VL_OUT16(l2_way_sd_o,15,0);
         SData/*15:0*/ cva6_4core_soc_ws_top__DOT__ws_way_en;
         SData/*15:0*/ cva6_4core_soc_ws_top__DOT__ws_way_sd;
+        SData/*8:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_set_base;
         SData/*15:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__set_valid;
         SData/*9:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__gen_l2_drrip__DOT__i_l2_repl__DOT__psel_q;
         SData/*9:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__psel_q;
@@ -511,13 +521,13 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         SData/*9:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__psel_q;
         SData/*9:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__psel_q;
         SData/*9:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__psel_q;
-        SData/*9:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0;
-        SData/*9:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2;
+        SData/*9:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1;
         SData/*9:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v3;
         SData/*9:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v4;
+        SData/*9:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__epoch_acc_q;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_acc_q;
-        IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__unnamedblk6__DOT__s;
+        IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__unnamedblk12__DOT__s;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__gen_l2_drrip__DOT__i_l2_repl__DOT__rng_q;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__gen_l2_drrip__DOT__i_l2_repl__DOT__rng_next;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__gen_l2_drrip__DOT__i_l2_repl__DOT__unnamedblk3__DOT__s;
@@ -532,6 +542,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__rng_q;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__rng_next;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rng_q;
+    };
+    struct {
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rng_next;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__unnamedblk4__DOT__r32;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__unnamedblk5__DOT__r32;
@@ -542,8 +554,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__unnamedblk4__DOT__r32;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__unnamedblk5__DOT__r32;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__rng_q;
-    };
-    struct {
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__rng_next;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rng_q;
         IData/*31:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rng_next;
@@ -597,6 +607,18 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         VL_OUT64(ws_shutdowns_o,63,0);
         VL_OUT64(ws_wakeups_o,63,0);
         VL_OUT64(ws_active_way_cycles_o,63,0);
+        VL_OUT64(l2_flush_active_cycles_o,63,0);
+    };
+    struct {
+        VL_OUT64(l2_flush_port_cycles_o,63,0);
+        VL_OUT64(l2_demand_blocked_cycles_o,63,0);
+        VL_OUT64(l2_mshr_merges_o,63,0);
+        VL_OUT64(l2_mshr_max_used_o,63,0);
+        VL_OUT64(l2_mshr_full_cycles_o,63,0);
+        VL_OUT64(l2_fill_port_cycles_o,63,0);
+        VL_OUT64(l2_demand_wait_fill_cycles_o,63,0);
+        VL_OUT64(l2_read_wait_cnt_o,63,0);
+        VL_OUT64(l2_read_wait_lat_sum_o,63,0);
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT__l1_inval_addr;
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT__arb_req_addr;
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__cnt_l1d_misses_o;
@@ -608,8 +630,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__cnt_cycles_o;
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__cnt_l1d_misses_o;
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__cnt_l1d_hits_o;
-    };
-    struct {
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__cnt_l1d_access_o;
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__cnt_l1i_misses_o;
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__cnt_l1i_access_o;
@@ -654,6 +674,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__next_pc;
         QData/*63:0*/ cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__wb_data;
         QData/*63:0*/ __Vdly__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__pc_q;
+    };
+    struct {
         QData/*63:0*/ __Vdly__cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__cnt_l1d_access_o;
         QData/*63:0*/ __Vdly__cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__cnt_l1d_hits_o;
         QData/*63:0*/ __Vdly__cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__cnt_l1d_misses_o;
@@ -674,8 +696,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         QData/*51:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_tag__v0;
         QData/*63:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__rf_q__v0;
         QData/*51:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1d_tag__v0;
-    };
-    struct {
         QData/*51:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__1__KET____DOT__i_cva6_tile__DOT__l1i_tag__v0;
         QData/*63:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__rf_q__v0;
         QData/*51:0*/ __VdlyVal__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1d_tag__v0;
@@ -720,6 +740,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         VlUnpacked<VlUnpacked<CData/*0:0*/, 4>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_valid;
         VlUnpacked<VlUnpacked<QData/*51:0*/, 4>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_tag;
         VlUnpacked<CData/*1:0*/, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1i_rr;
+    };
+    struct {
         VlUnpacked<VlUnpacked<CData/*0:0*/, 8>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_valid;
         VlUnpacked<VlUnpacked<QData/*51:0*/, 8>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_tag;
         VlUnpacked<CData/*2:0*/, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_rr;
@@ -740,8 +762,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top___024root final : publ
         VlUnpacked<CData/*1:0*/, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1i_rr;
         VlUnpacked<VlUnpacked<CData/*0:0*/, 8>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1d_valid;
         VlUnpacked<VlUnpacked<QData/*51:0*/, 8>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1d_tag;
-    };
-    struct {
         VlUnpacked<CData/*2:0*/, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__l1d_rr;
         VlUnpacked<VlUnpacked<CData/*1:0*/, 4>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1i_repl__DOT__rrpv_q;
         VlUnpacked<VlUnpacked<CData/*1:0*/, 8>, 64> cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__2__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__rrpv_q;

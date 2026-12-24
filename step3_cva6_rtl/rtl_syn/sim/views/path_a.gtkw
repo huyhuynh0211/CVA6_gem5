@@ -1,0 +1,34 @@
+[*] 8 to 20 ns of build/power_paths.vcd
+[timestart] 8000
+[size] 1296 646
+[pos] -1 -1
+*-11.228819 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 220
+[signals_width] 220
+[sst_expanded] 0
+@28
+TOP.l2_seg_power_ctrl.clk_i
+@200
+-L2 reports a miss
+@28
+TOP.l2_seg_power_ctrl.miss_alloc_i
+@24
+TOP.l2_seg_power_ctrl.miss_set_i[8:0]
+@24
+TOP.l2_seg_power_ctrl.ms[2:0]
+@24
+TOP.l2_seg_power_ctrl.miss_need_i[5:0]
+@24
+TOP.l2_seg_power_ctrl.miss_free_i[4:0]
+@200
+-already ordered
+@24
+TOP.l2_seg_power_ctrl.wq_q[0][4:0]
+@28
+TOP.l2_seg_power_ctrl.ms_waking
+@24
+TOP.l2_seg_power_ctrl.en_cnt[4:0]
+@200
+-output to path B
+@28
+(7)TOP.l2_seg_power_ctrl.ask[7:0]

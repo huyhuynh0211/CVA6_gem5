@@ -1,0 +1,9 @@
+`verilator_config
+// make wave: the VCD holds the simulation top, l2_subsystem and the power controller
+tracing_off -file "*l2_axi_mem.sv"
+tracing_off -file "*l2_axi_slave.sv"
+tracing_off -file "*l2_core.sv"
+tracing_off -file "*l2_wb_buffer.sv"
+tracing_off -file "*l2_tag_array.sv"
+tracing_off -file "*l2_data_array.sv"
+tracing_off -file "*l2_sram_macros.sv"

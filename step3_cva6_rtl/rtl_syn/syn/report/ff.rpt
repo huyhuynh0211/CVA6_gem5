@@ -1,0 +1,28 @@
+
+19. Printing statistics.
+
+=== l2_subsystem ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    19435 wires
+   271167 wire bits
+     1645 public wires
+    80600 public wire bits
+       65 ports
+     1025 port bits
+   224384 cells
+    15074   $_AND_
+        1   $_DFFE_PN0N_
+    19778   $_DFFE_PN0P_
+        6   $_DFFE_PN1P_
+    13861   $_DFFE_PP_
+      262   $_DFF_PN0_
+       85   $_DFF_P_
+   137026   $_MUX_
+    11278   $_NOT_
+    24593   $_OR_
+     2260   $_XOR_
+      128   l2_sram_128x256
+       32   l2_sram_64x100
+

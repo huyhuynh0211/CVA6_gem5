@@ -16,6 +16,8 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     cva6_4core_soc_ws_top__DOT__imem_dw_tmp = 0;
     CData/*1:0*/ cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = 0;
+    CData/*3:0*/ cva6_4core_soc_ws_top__DOT__l2_resp_valid;
+    cva6_4core_soc_ws_top__DOT__l2_resp_valid = 0;
     IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__total_atd_hits;
     cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__total_atd_hits = 0;
     IData/*31:0*/ cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cum_atd_hits;
@@ -1437,18 +1439,12 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     }
     vlSelfRef.cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__pc_q 
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__pc_q;
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[0U] 
-        = ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-           & (0U == (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q)));
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[1U] 
-        = ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-           & (1U == (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q)));
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[2U] 
-        = ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-           & (2U == (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q)));
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[3U] 
-        = ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-           & (3U == (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q)));
+    cva6_4core_soc_ws_top__DOT__l2_resp_valid = ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__resp_q)
+                                                  ? 
+                                                 (0xfU 
+                                                  & ((IData)(1U) 
+                                                     << (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__resp_core_q)))
+                                                  : 0U);
     vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_lat[0U] 
         = vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_latency;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_lat[1U] 
@@ -1457,149 +1453,153 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
         = vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_latency;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_lat[3U] 
         = vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_latency;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_flush_take 
+        = vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_set_base 
+        = (0x1ffU & VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U));
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt = 0U;
     if (vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q) {
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                         << 4U))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                         << 4U))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(1U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(1U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(1U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(1U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(2U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(2U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(2U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(2U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(3U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(3U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(3U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(3U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(4U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(4U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(4U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(4U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(5U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(5U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(5U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(5U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(6U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(6U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(6U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(6U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(7U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(7U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(7U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(7U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(8U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(8U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(8U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(8U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(9U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(9U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(9U | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                               << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(9U) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(0xaU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(0xaU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(0xaU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(0xaU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(0xbU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(0xbU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(0xbU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(0xbU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(0xcU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(0xcU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(0xcU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(0xcU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(0xdU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(0xdU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(0xdU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(0xdU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(0xeU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(0xeU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(0xeU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(0xeU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
         if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr
-             [(0xfU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
+             [(0x1ffU & ((IData)(0xfU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q] 
              & vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr
-             [(0xfU | (0x1f0U & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q) 
-                                 << 4U)))][vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
+             [(0x1ffU & ((IData)(0xfU) + VL_SHIFTL_III(9,9,32, (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q), 4U)))]
+             [vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q])) {
             vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt 
                 = (0x1fU & ((IData)(1U) + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt)));
         }
@@ -1607,7 +1607,7 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     if (vlSelfRef.rst_ni) {
         vlSelfRef.ws_active_way_cycles_o = (vlSelfRef.ws_active_way_cycles_o 
                                             + (QData)((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__powered_way_count)));
-        if (((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid) 
+        if (((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid) 
              & (0ULL == (0x7c0ULL & vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_addr)))) {
             if ((1U & (~ (((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write) 
                            & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_hit_found)) 
@@ -2170,7 +2170,7 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
                 }
             }
         }
-        if (((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid) 
+        if (((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid) 
              & (0U == (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q)))) {
             vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__epoch_acc_q 
                 = ((IData)(1U) + vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__epoch_acc_q);
@@ -2292,16 +2292,16 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
                                        - (IData)(1U)))])) {
                             vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__target_ways_q 
                                 = vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__calc_target_ways;
+                            vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__ws_flush_way 
+                                = (0xfU & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
+                                           - (IData)(1U)));
+                            vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q = 1U;
                             vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_way_en 
                                 = ((~ ((IData)(1U) 
                                        << (0xfU & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
                                                    - (IData)(1U))))) 
                                    & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_way_en));
                             vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_req = 1U;
-                            vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__ws_flush_way 
-                                = (0xfU & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
-                                           - (IData)(1U)));
-                            vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q = 1U;
                         }
                     }
                     __VdlyVal__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_hits_q__v3 
@@ -2354,7 +2354,13 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
                 vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q = 0x10U;
             }
         } else if ((1U == (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q))) {
-            if (vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_done) {
+            if (vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__hold_q) {
+                vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_way_en 
+                    = ((~ ((IData)(1U) << (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_way))) 
+                       & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_way_en));
+                vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_req = 1U;
+                vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__hold_q = 0U;
+            } else if (vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_done) {
                 vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q 
                     = (0x1fU & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
                                 - (IData)(1U)));
@@ -2367,16 +2373,16 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
                      & (0x60U >= vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt
                         [(0xfU & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
                                   - (IData)(2U)))]))) {
+                    vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__ws_flush_way 
+                        = (0xfU & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
+                                   - (IData)(2U)));
+                    vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q = 1U;
+                    vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_req = 1U;
                     vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_way_en 
                         = ((~ ((IData)(1U) << (0xfU 
                                                & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
                                                   - (IData)(2U))))) 
                            & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_way_en));
-                    vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_req = 1U;
-                    vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q = 1U;
-                    vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__ws_flush_way 
-                        = (0xfU & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q) 
-                                   - (IData)(2U)));
                 } else {
                     vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_req = 0U;
                     vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q = 0U;
@@ -2554,6 +2560,7 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
         vlSelfRef.ws_active_way_cycles_o = 0ULL;
         vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_hits_q__v17 = 1U;
         vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q = 0U;
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__hold_q = 0U;
         vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q = 0x10U;
         vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__target_ways_q = 0x10U;
         vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__wakeup_cnt_q = 0U;
@@ -2567,7 +2574,7 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     }
     if (vlSelfRef.rst_ni) {
         vlSelfRef.cva6_4core_soc_ws_top__DOT__l1_inval_valid = 0U;
-        if (vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid) {
+        if (vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid) {
             if (vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write) {
                 vlSelfRef.cva6_4core_soc_ws_top__DOT__l1_inval_valid = 1U;
                 vlSelfRef.cva6_4core_soc_ws_top__DOT__l1_inval_addr 
@@ -2889,6 +2896,17 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     }
     vlSelfRef.cva6_4core_soc_ws_top__DOT__core_imem_addr[3U] 
         = vlSelfRef.cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__pc_q;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[0U] 
+        = (1U & (IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid));
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[1U] 
+        = (1U & ((IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
+                 >> 1U));
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[2U] 
+        = (1U & ((IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
+                 >> 2U));
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_resp_val[3U] 
+        = (1U & ((IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
+                 >> 3U));
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__epoch_acc_q 
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__epoch_acc_q;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__target_ways_q 
@@ -2899,22 +2917,21 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q 
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q;
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_done 
-        = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__ws_flush_done;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_way 
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__ws_flush_way;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_flush_done 
+        = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__ws_flush_done;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_acc_q 
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_acc_q;
     if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0] 
-            = vlSelfRef.__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0;
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0] = 0U;
     }
     if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1] = 0U;
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1] 
+            = vlSelfRef.__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1;
     }
     if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2] 
-            = vlSelfRef.__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2;
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2] = 0U;
     }
     if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v3) {
         vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v3] 
@@ -2925,12 +2942,16 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
             = vlSelfRef.__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v4;
     }
     if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[0U] = 0U;
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[vlSelfRef.__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5] 
+            = vlSelfRef.__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5;
     }
     if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v6) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[1U] = 0U;
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[0U] = 0U;
     }
     if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v7) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[1U] = 0U;
+    }
+    if (vlSelfRef.__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v8) {
         vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[2U] = 0U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[3U] = 0U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt[4U] = 0U;
@@ -3682,17 +3703,16 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
         vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q[0xfU][0xeU] = 0U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_tag_q[0xfU][0xfU] = 0U;
     }
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 0U;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 0U;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core = 0U;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write = 0U;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_addr = 0ULL;
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_rr_q;
     if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
          [cva6_4core_soc_ws_top__DOT__arb_cid_tmp] 
-         & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+         & (~ ((IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 
@@ -3705,13 +3725,12 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = (3U & 
                                                ((IData)(1U) 
                                                 + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_rr_q)));
-    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid)) 
+    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid)) 
           & vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
           [cva6_4core_soc_ws_top__DOT__arb_cid_tmp]) 
-         & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+         & (~ ((IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 
@@ -3724,13 +3743,12 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = (3U & 
                                                ((IData)(2U) 
                                                 + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_rr_q)));
-    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid)) 
+    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid)) 
           & vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
           [cva6_4core_soc_ws_top__DOT__arb_cid_tmp]) 
-         & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+         & (~ ((IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 
@@ -3743,13 +3761,12 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__2(Vcva6_
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = (3U & 
                                                ((IData)(3U) 
                                                 + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_rr_q)));
-    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid)) 
+    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid)) 
           & vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
           [cva6_4core_soc_ws_top__DOT__arb_cid_tmp]) 
-         & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+         & (~ ((IData)(cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 

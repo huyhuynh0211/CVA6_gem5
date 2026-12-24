@@ -1,0 +1,70 @@
+[*] make wave, then: gtkwave build/power_ctrl.vcd sim/power_ctrl.gtkw
+[timestart] 0
+[size] 1500 900
+[pos] -1 -1
+*-15.000000 18000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] TOP.
+[sst_width] 220
+[signals_width] 200
+@28
+TOP.l2_syn_sim.i_l2.i_power.clk_i
+@200
+-requests
+@28
+TOP.l2_syn_sim.i_l2.i_power.req_valid_i
+@24
+TOP.l2_syn_sim.i_l2.i_power.rs[2:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.req_extra_o[3:0]
+@200
+-switch ways on
+@28
+TOP.l2_syn_sim.i_l2.i_power.miss_alloc_i
+@24
+TOP.l2_syn_sim.i_l2.i_power.ms[2:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.miss_need_i[5:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.miss_free_i[4:0]
+@28
+TOP.l2_syn_sim.i_l2.i_power.ask[7:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.wq_q[0][4:0]
+@28
+TOP.l2_syn_sim.i_l2.i_power.waking_q
+@24
+TOP.l2_syn_sim.i_l2.i_power.wake_seg_q[2:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.wake_way_q[3:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.wake_cnt_q[3:0]
+@22
+TOP.l2_syn_sim.i_l2.i_power.seg_sd_o[127:0]
+@22
+TOP.l2_syn_sim.i_l2.i_power.seg_en_o[127:0]
+@200
+-fills
+@28
+TOP.l2_syn_sim.i_l2.i_power.fill_try_i
+@24
+TOP.l2_syn_sim.i_l2.i_power.fs[2:0]
+@28
+TOP.l2_syn_sim.i_l2.i_power.fill_full_i
+@28
+TOP.l2_syn_sim.i_l2.i_power.fill_grow
+@28
+TOP.l2_syn_sim.i_l2.i_power.fill_go_o
+@24
+TOP.l2_syn_sim.i_l2.i_power.hold_q[2:0]
+@200
+-sleep
+@28
+TOP.l2_syn_sim.i_l2.i_power.touch[7:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.idle_q[0][7:0]
+@28
+TOP.l2_syn_sim.i_l2.i_power.seg_ret_o[7:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.rdy_q[0][2:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.credit_q[10:0]

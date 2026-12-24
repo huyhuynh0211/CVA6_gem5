@@ -1,0 +1,108 @@
+[*] bash sim/run_power_paths.sh, then: gtkwave build/power_paths.vcd sim/power_paths.gtkw
+[timestart] 0
+[size] 1500 950
+[pos] -1 -1
+*-14.000000 10000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] TOP.
+[sst_width] 220
+[signals_width] 220
+@28
+TOP.clk_i
+@200
+-A one more way needed
+@28
+TOP.miss_alloc_i
+@24
+TOP.miss_set_i[8:0]
+@24
+TOP.l2_seg_power_ctrl.ms[2:0]
+@24
+TOP.miss_need_i[5:0]
+@24
+TOP.miss_free_i[4:0]
+@24
+TOP.l2_seg_power_ctrl.en_cnt[4:0]
+@28
+TOP.l2_seg_power_ctrl.ms_waking
+@28
+TOP.l2_seg_power_ctrl.ask[7:0]
+@200
+-B wakeup engine
+@24
+TOP.l2_seg_power_ctrl.wq_q[0][4:0]
+@24
+TOP.l2_seg_power_ctrl.wq_q[2][4:0]
+@24
+TOP.l2_seg_power_ctrl.wq_q[3][4:0]
+@28
+TOP.l2_seg_power_ctrl.start
+@24
+TOP.l2_seg_power_ctrl.start_seg[2:0]
+@24
+TOP.l2_seg_power_ctrl.start_way[3:0]
+@28
+TOP.l2_seg_power_ctrl.waking_q
+@24
+TOP.l2_seg_power_ctrl.wake_cnt_q[3:0]
+@24
+TOP.l2_seg_power_ctrl.wake_seg_q[2:0]
+@24
+TOP.l2_seg_power_ctrl.wake_way_q[3:0]
+@22
+TOP.seg_sd_o[127:0]
+@22
+TOP.seg_en_o[127:0]
+@200
+-C fill hold
+@28
+TOP.fill_try_i
+@24
+TOP.fill_set_i[8:0]
+@24
+TOP.l2_seg_power_ctrl.fs[2:0]
+@28
+TOP.fill_full_i
+@28
+TOP.l2_seg_power_ctrl.fill_try
+@28
+TOP.l2_seg_power_ctrl.fill_grow
+@24
+TOP.l2_seg_power_ctrl.fill_wait[2:0]
+@24
+TOP.l2_seg_power_ctrl.fill_hold[2:0]
+@24
+TOP.l2_seg_power_ctrl.hold_q[2:0]
+@28
+TOP.l2_seg_power_ctrl.ask[7:0]
+@28
+TOP.fill_go_o
+@200
+-D retention sleep
+@28
+TOP.req_valid_i
+@24
+TOP.req_set_i[8:0]
+@24
+TOP.l2_seg_power_ctrl.rs[2:0]
+@28
+TOP.l2_seg_power_ctrl.touch[7:0]
+@24
+TOP.l2_seg_power_ctrl.idle_q[0][7:0]
+@28
+TOP.l2_seg_power_ctrl.sleep_q[7:0]
+@24
+TOP.l2_seg_power_ctrl.rdy_q[0][2:0]
+@24
+TOP.req_extra_o[3:0]
+@28
+TOP.seg_ret_o[7:0]
+@200
+-E delay budget
+@24
+TOP.l2_seg_power_ctrl.delay_now[3:0]
+@28
+TOP.l2_seg_power_ctrl.tick
+@420
+TOP.l2_seg_power_ctrl.credit_inc[10:0]
+@420
+TOP.l2_seg_power_ctrl.credit_q[10:0]

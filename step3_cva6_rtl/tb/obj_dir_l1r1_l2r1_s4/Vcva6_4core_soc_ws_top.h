@@ -49,6 +49,16 @@ class alignas(VL_CACHE_LINE_BYTES) Vcva6_4core_soc_ws_top VL_NOT_FINAL : public 
     VL_OUT64(&ws_shutdowns_o,63,0);
     VL_OUT64(&ws_wakeups_o,63,0);
     VL_OUT64(&ws_active_way_cycles_o,63,0);
+    VL_OUT64(&l2_flush_active_cycles_o,63,0);
+    VL_OUT64(&l2_flush_port_cycles_o,63,0);
+    VL_OUT64(&l2_demand_blocked_cycles_o,63,0);
+    VL_OUT64(&l2_mshr_merges_o,63,0);
+    VL_OUT64(&l2_mshr_max_used_o,63,0);
+    VL_OUT64(&l2_mshr_full_cycles_o,63,0);
+    VL_OUT64(&l2_fill_port_cycles_o,63,0);
+    VL_OUT64(&l2_demand_wait_fill_cycles_o,63,0);
+    VL_OUT64(&l2_read_wait_cnt_o,63,0);
+    VL_OUT64(&l2_read_wait_lat_sum_o,63,0);
     VL_OUT64((&core_cycles_o)[4],63,0);
     VL_OUT64((&core_instret_o)[4],63,0);
     VL_OUT64((&core_l1i_acc_o)[4],63,0);

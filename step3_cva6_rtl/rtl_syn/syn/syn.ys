@@ -1,0 +1,36 @@
+# Yosys script of run_syn.sh, one command per line, run in build/syn
+read_slang -D SYNTHESIS --top l2_subsystem cva6_4core_l2_pkg.sv l2_syn_pkg.sv l2_sram_macros.sv l2_tag_array.sv l2_data_array.sv l2_wb_buffer.sv l2_core.sv l2_axi_slave.sv l2_seg_power_ctrl.sv l2_subsystem.sv
+hierarchy -check -top l2_subsystem
+proc
+flatten
+opt_expr
+opt_clean
+tee -o check.rpt check -assert
+opt_dff -nosdff                                       # clock enables as written in the RTL
+opt -nodffe -nosdff
+wreduce
+peepopt
+opt_clean
+alumacc
+opt -nodffe -nosdff
+techmap
+opt -fast -nodffe -nosdff
+simplemap
+opt -nodffe -nosdff
+tee -o ff.rpt stat
+clockgate -liberty cells.lib -min_net_size 8          # one integrated clock gate per enable
+dfflibmap -liberty cells.lib
+opt -fast -nodffe -nosdff
+splitnets -driver -format __
+rename -wire
+abc -liberty cells.lib -constr abc.constr -script abc.script -D 1000
+opt_clean
+hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z
+write_json mapped.json
+!python3 ../../syn/fanout.py mapped.json buffered.json
+design -reset
+read_liberty -lib cells.lib
+read_json buffered.json
+hierarchy -top l2_subsystem
+tee -o area.rpt stat -liberty cells.lib
+write_verilog -noattr -noexpr netlist.v

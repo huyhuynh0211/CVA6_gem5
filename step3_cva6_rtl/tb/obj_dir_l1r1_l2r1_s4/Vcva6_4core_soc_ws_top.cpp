@@ -29,6 +29,16 @@ Vcva6_4core_soc_ws_top::Vcva6_4core_soc_ws_top(VerilatedContext* _vcontextp__, c
     , ws_shutdowns_o{vlSymsp->TOP.ws_shutdowns_o}
     , ws_wakeups_o{vlSymsp->TOP.ws_wakeups_o}
     , ws_active_way_cycles_o{vlSymsp->TOP.ws_active_way_cycles_o}
+    , l2_flush_active_cycles_o{vlSymsp->TOP.l2_flush_active_cycles_o}
+    , l2_flush_port_cycles_o{vlSymsp->TOP.l2_flush_port_cycles_o}
+    , l2_demand_blocked_cycles_o{vlSymsp->TOP.l2_demand_blocked_cycles_o}
+    , l2_mshr_merges_o{vlSymsp->TOP.l2_mshr_merges_o}
+    , l2_mshr_max_used_o{vlSymsp->TOP.l2_mshr_max_used_o}
+    , l2_mshr_full_cycles_o{vlSymsp->TOP.l2_mshr_full_cycles_o}
+    , l2_fill_port_cycles_o{vlSymsp->TOP.l2_fill_port_cycles_o}
+    , l2_demand_wait_fill_cycles_o{vlSymsp->TOP.l2_demand_wait_fill_cycles_o}
+    , l2_read_wait_cnt_o{vlSymsp->TOP.l2_read_wait_cnt_o}
+    , l2_read_wait_lat_sum_o{vlSymsp->TOP.l2_read_wait_lat_sum_o}
     , core_cycles_o{vlSymsp->TOP.core_cycles_o}
     , core_instret_o{vlSymsp->TOP.core_instret_o}
     , core_l1i_acc_o{vlSymsp->TOP.core_l1i_acc_o}

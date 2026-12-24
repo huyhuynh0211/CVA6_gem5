@@ -50,8 +50,8 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__5(Vcva6_
     Vcva6_4core_soc_ws_top__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Body
-    if (VL_UNLIKELY(((((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid) 
-                       & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__hit_found)) 
+    if (VL_UNLIKELY(((((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__hit_found) 
+                       & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid)) 
                       & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT____Vcellinp__gen_l2_drrip__DOT__i_l2_repl__fill_i))))) {
         VL_WRITEF_NX("[%0t] %%Error: cva6_drrip_repl.sv:175: Assertion failed in %Ncva6_4core_soc_ws_top.i_shared_l2_ws.gen_l2_drrip.i_l2_repl: cva6_drrip_repl: hit and fill in the same cycle\n",0,
                      64,VL_TIME_UNITED_Q(1),-12,vlSymsp->name());

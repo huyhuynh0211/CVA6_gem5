@@ -14,6 +14,15 @@
 #include "Vcva6_4core_soc_ws_top___024root.h"
 #include "verilated.h"
 
+// Memory array of the top level; with the synthesizable L2 (make syn8) the data of a store stay in
+// the L2, the ELF goes to the AXI memory and to the shadow memory of the data check
+#ifdef L2_SYN
+#define DRAM_MEM cva6_4core_soc_ws_top__DOT__i_l2_syn__DOT__i_mem__DOT__dram_mem
+#define SHADOW   cva6_4core_soc_ws_top__DOT__i_l2_syn__DOT__shadow
+#else
+#define DRAM_MEM cva6_4core_soc_ws_top__DOT__dram_mem
+#endif
+
 static constexpr uint64_t DRAM_BASE = 0x80000000ULL;
 static constexpr uint64_t DRAM_SIZE = 32ULL * 1024ULL * 1024ULL;
 
@@ -92,8 +101,8 @@ static bool load_elf64(const char *path, Vcva6_4core_soc_ws_top *top) {
             uint64_t byte_shift = (addr & 7ULL) * 8ULL;
             uint8_t bval = (off < phdr.p_filesz) ? buf[off] : 0;
             uint64_t mask = ~(0xFFULL << byte_shift);
-            top->rootp->cva6_4core_soc_ws_top__DOT__dram_mem[word_idx] =
-                (top->rootp->cva6_4core_soc_ws_top__DOT__dram_mem[word_idx] & mask) |
+            top->rootp->DRAM_MEM[word_idx] =
+                (top->rootp->DRAM_MEM[word_idx] & mask) |
                 ((uint64_t)bval << byte_shift);
         }
     }
@@ -127,12 +136,16 @@ int main(int argc, char **argv) {
     Vcva6_4core_soc_ws_top *top = new Vcva6_4core_soc_ws_top;
 
     for (size_t i = 0; i < (DRAM_SIZE / 8); i++) {
-        top->rootp->cva6_4core_soc_ws_top__DOT__dram_mem[i] = 0ULL;
+        top->rootp->DRAM_MEM[i] = 0ULL;
     }
     if (!load_elf64(elf_path, top)) {
         delete top;
         return 1;
     }
+
+#ifdef L2_SYN
+    for (size_t i = 0; i < (DRAM_SIZE / 8); i++) top->rootp->SHADOW[i] = top->rootp->DRAM_MEM[i];
+#endif
 
     // Reset sequence
     top->clk_i       = 0;
@@ -162,7 +175,17 @@ int main(int argc, char **argv) {
         top->clk_i = 0;
         top->eval();
         cyc++;
-        if (have_roi && !roi_seen && top->rootp->cva6_4core_soc_ws_top__DOT__dram_mem[roi_widx] != 0ULL) {
+#ifdef L2_SYN
+        bool roi_now = false;                       // store of a value other than 0 taken by the L2
+        if (top->mon_wr_o && (top->mon_addr_o >> 4) == (roi_addr >> 4))
+            for (int b = 0; b < 8; b++) {
+                const int k = (int)(roi_addr & 8) + b;
+                roi_now |= ((top->mon_be_o >> k) & 1) && ((top->mon_data_o[k / 4] >> (8 * (k % 4))) & 0xFF);
+            }
+#else
+        const bool roi_now = top->rootp->DRAM_MEM[roi_widx] != 0ULL;
+#endif
+        if (have_roi && !roi_seen && roi_now) {
             roi_seen          = true;
             roi_start_cycle   = top->soc_cycles_o;
             roi_start_l2_acc  = top->l2_accesses_o;
@@ -190,10 +213,12 @@ int main(int argc, char **argv) {
     double l2_miss_rate = (top->l2_accesses_o > 0)
         ? ((double)top->l2_misses_o / (double)top->l2_accesses_o * 100.0)
         : 0.0;
+    // seg_guard counts way-segments (ws_segs_o per way) and starts below one way
+    const double segs = (double)top->ws_segs_o;
     double avg_active_ways = (top->soc_cycles_o > 0)
-        ? ((double)top->ws_active_way_cycles_o / (double)top->soc_cycles_o)
+        ? ((double)top->ws_active_way_cycles_o / (double)top->soc_cycles_o / segs)
         : 16.0;
-    if (avg_active_ways < 1.0) avg_active_ways = 1.0;
+    if (avg_active_ways < 1.0 && top->ws_segs_o == 1) avg_active_ways = 1.0;
     if (avg_active_ways > 16.0) avg_active_ways = 16.0;
 
     // CACTI 7.0 (22nm, 512 KiB, 16-Way, 64B Line) Power Model (identical constants to Step 1)
@@ -203,12 +228,30 @@ int main(int argc, char **argv) {
     const double p_leak_periph_mw  = 18.0414;
     const double p_gated_ratio     = 0.04;
     const double e_dram_access_nj  = 0.650;
+    const double p_sleep_ratio     = 0.5;    // seg_guard: retention voltage (> 2x less leakage)
 
     double sim_sec = (double)top->soc_cycles_o * 1e-9; // 1 GHz
     double gated_ways = 16.0 - avg_active_ways;
     double l2_leak_power_mw = p_leak_periph_mw
                             + avg_active_ways * p_leak_way_mw
                             + gated_ways * p_leak_way_mw * p_gated_ratio;
+    double avg_awake_ways = avg_active_ways;
+    if (top->ws_awake_way_cycles_o != top->ws_active_way_cycles_o && top->soc_cycles_o > 0) {
+        avg_awake_ways = (double)top->ws_awake_way_cycles_o / (double)top->soc_cycles_o / segs;
+        l2_leak_power_mw -= (avg_active_ways - avg_awake_ways) * p_leak_way_mw * (1.0 - p_sleep_ratio);
+    }
+#ifdef L2_SYN
+    if (ws_enable && top->soc_cycles_o > 0) {
+        // the tag SRAM of a segment holds all ways: on when one way of the segment is
+        const double p_leak_tag_mw = 5.51086;                 // tag cells, part of the 93.6846
+        const double tag_w = p_leak_tag_mw / p_leak_way_mw;   // in ways
+        const double n  = (double)top->soc_cycles_o * segs;
+        const double on = (double)top->ws_seg_on_cycles_o / n, aw = (double)top->ws_seg_awake_cycles_o / n;
+        const double ways_eq = (l2_leak_power_mw - p_leak_periph_mw) / p_leak_way_mw;
+        l2_leak_power_mw = p_leak_periph_mw + p_leak_way_mw *
+            (ways_eq * (1.0 - tag_w / 16.0) + tag_w * (aw + p_sleep_ratio * (on - aw) + p_gated_ratio * (1.0 - on)));
+    }
+#endif
     double l2_dyn_energy_nj = (double)top->l2_tag_lookups_o * e_read_per_way_nj
                             + (double)top->l2_write_acc_o * e_write_l2_nj;
     double l2_leak_energy_nj = l2_leak_power_mw * sim_sec * 1e6;
@@ -229,6 +272,13 @@ int main(int argc, char **argv) {
                 (unsigned long long)top->ws_epochs_o,
                 (unsigned long long)top->ws_shutdowns_o,
                 (unsigned long long)top->ws_wakeups_o);
+    if (top->ws_segs_o > 1) {
+        std::printf("[CVA6-4Core-L2-WS-RTL] Segment power    : %llu segments/way, awake ways=%.2f, "
+                    "sleep wakes=%llu, delay=%llu cycles\n",
+                    (unsigned long long)top->ws_segs_o, avg_awake_ways,
+                    (unsigned long long)top->ws_sleep_wakes_o,
+                    (unsigned long long)top->ws_sleep_delay_o);
+    }
     std::printf("[CVA6-4Core-L2-WS-RTL] SoC Cycles       : %llu\n", (unsigned long long)top->soc_cycles_o);
     std::printf("[CVA6-4Core-L2-WS-RTL] Total 4-Core Inst: %llu (Aggregate IPC = %.4f)\n",
                 (unsigned long long)total_insts, agg_ipc);
@@ -247,7 +297,39 @@ int main(int argc, char **argv) {
                 (unsigned long long)roi_start_cycle, (unsigned long long)roi_cycles,
                 (unsigned long long)roi_insts, roi_ipc, (unsigned long long)roi_l2_acc,
                 (unsigned long long)roi_l2_miss);
-    std::printf("CSV_LINE,%s,%.2f,%llu,%llu,%.4f,%llu,%llu,%llu,%.2f,%llu,%llu,%llu,%llu,%llu,%.3f,%.2f,%.2f,%.2f,%.2f,0x%016llx,%llu,%llu,%llu,%llu,%llu\n",
+    const unsigned long long fl_act = top->l2_flush_active_cycles_o;
+    const unsigned long long fl_port = top->l2_flush_port_cycles_o;
+    const unsigned long long dem_blk = top->l2_demand_blocked_cycles_o;
+    std::printf("[CVA6-4Core-L2-WS-RTL] L2 Port Arbiter  : flush active=%llu cycles, port slots=%llu, "
+                "demand blocked=%llu cycles, avg flush/way=%.1f cycles\n",
+                fl_act, fl_port, dem_blk,
+                top->ws_shutdowns_o ? (double)fl_act / (double)top->ws_shutdowns_o : 0.0);
+    const unsigned long long m_merge = top->l2_mshr_merges_o;
+    const unsigned long long m_max = top->l2_mshr_max_used_o;
+    const unsigned long long m_full = top->l2_mshr_full_cycles_o;
+    const unsigned long long f_port = top->l2_fill_port_cycles_o;
+    const unsigned long long d_wait = top->l2_demand_wait_fill_cycles_o;
+    const unsigned long long rw_cnt = top->l2_read_wait_cnt_o;
+    const unsigned long long rw_sum = top->l2_read_wait_lat_sum_o;
+    std::printf("[CVA6-4Core-L2-WS-RTL] L2 MSHR / fill   : merges=%llu, max used=%llu, full=%llu cycles, "
+                "fill port=%llu cycles, demand wait fill=%llu cycles, avg wait read=%.1f cycles (%llu reads)\n",
+                m_merge, m_max, m_full, f_port, d_wait,
+                rw_cnt ? (double)rw_sum / (double)rw_cnt : 0.0, rw_cnt);
+#ifdef L2_SYN
+    std::printf("[CVA6-4Core-L2-WS-RTL] L2 data check    : %llu answers compared, %llu wrong; fill waited %llu cycles for a "
+                "write-back buffer, line reads %llu cycles for a write-back\n",
+                (unsigned long long)top->data_chk_o, (unsigned long long)top->data_err_o,
+                (unsigned long long)top->wb_stall_o, (unsigned long long)top->rd_block_o);
+    std::printf("SEG_LINE,%s,%llu,%llu,%llu,%llu,%llu,%llu,%llu\n", elf_path, (unsigned long long)top->soc_cycles_o,
+                (unsigned long long)top->ws_active_way_cycles_o, (unsigned long long)top->ws_awake_way_cycles_o,
+                (unsigned long long)top->ws_seg_on_cycles_o, (unsigned long long)top->ws_seg_awake_cycles_o,
+                (unsigned long long)top->ws_sleep_wakes_o, (unsigned long long)top->ws_sleep_delay_o);
+#endif
+    // 24 fields of step 3, then flush_active_cycles, flush_port_cycles, demand_blocked_cycles,
+    // then l2_mshr_merges, mshr_max_used, mshr_full_cycles, fill_port_cycles,
+    // demand_wait_fill_cycles, read_wait_cnt, read_wait_lat_sum (0 with L2_MODEL 0)
+    std::printf("CSV_LINE,%s,%.2f,%llu,%llu,%.4f,%llu,%llu,%llu,%.2f,%llu,%llu,%llu,%llu,%llu,%.3f,%.2f,%.2f,%.2f,%.2f,0x%016llx,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu"
+                ",%llu,%llu,%llu,%llu,%llu,%llu,%llu\n",
                 elf_path, avg_active_ways,
                 (unsigned long long)top->soc_cycles_o,
                 (unsigned long long)total_insts,
@@ -269,10 +351,14 @@ int main(int argc, char **argv) {
                 (unsigned long long)top->tohost_checksum_o,
                 (unsigned long long)roi_start_cycle, (unsigned long long)roi_cycles,
                 (unsigned long long)roi_insts, (unsigned long long)roi_l2_acc,
-                (unsigned long long)roi_l2_miss);
+                (unsigned long long)roi_l2_miss, fl_act, fl_port, dem_blk,
+                m_merge, m_max, m_full, f_port, d_wait, rw_cnt, rw_sum);
     std::printf("====================================================================\n");
 
     int rc = ((top->tohost_o & 1ULL) == 1ULL) ? 0 : 2;
+#ifdef L2_SYN
+    if (top->data_err_o != 0) rc = 3;
+#endif
     delete top;
     return rc;
 }

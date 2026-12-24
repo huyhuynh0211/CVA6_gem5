@@ -155,6 +155,16 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->ws_shutdowns_o = VL_RAND_RESET_Q(64);
     vlSelf->ws_wakeups_o = VL_RAND_RESET_Q(64);
     vlSelf->ws_active_way_cycles_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_flush_active_cycles_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_flush_port_cycles_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_demand_blocked_cycles_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_mshr_merges_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_mshr_max_used_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_mshr_full_cycles_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_fill_port_cycles_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_demand_wait_fill_cycles_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_read_wait_cnt_o = VL_RAND_RESET_Q(64);
+    vlSelf->l2_read_wait_lat_sum_o = VL_RAND_RESET_Q(64);
     for (int __Vi0 = 0; __Vi0 < 4194304; ++__Vi0) {
         vlSelf->cva6_4core_soc_ws_top__DOT__dram_mem[__Vi0] = VL_RAND_RESET_Q(64);
     }
@@ -198,12 +208,12 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->cva6_4core_soc_ws_top__DOT__l1_inval_src_core = VL_RAND_RESET_I(2);
     vlSelf->cva6_4core_soc_ws_top__DOT__l1_inval_addr = VL_RAND_RESET_Q(64);
     vlSelf->cva6_4core_soc_ws_top__DOT__arb_rr_q = VL_RAND_RESET_I(2);
-    vlSelf->cva6_4core_soc_ws_top__DOT__arb_grant_id_q = VL_RAND_RESET_I(2);
-    vlSelf->cva6_4core_soc_ws_top__DOT__arb_req_valid = VL_RAND_RESET_I(1);
+    vlSelf->cva6_4core_soc_ws_top__DOT__arb_cand_valid = VL_RAND_RESET_I(1);
+    vlSelf->cva6_4core_soc_ws_top__DOT__l2_flush_take = VL_RAND_RESET_I(1);
     vlSelf->cva6_4core_soc_ws_top__DOT__arb_req_core = VL_RAND_RESET_I(2);
     vlSelf->cva6_4core_soc_ws_top__DOT__arb_req_write = VL_RAND_RESET_I(1);
     vlSelf->cva6_4core_soc_ws_top__DOT__arb_req_addr = VL_RAND_RESET_Q(64);
-    vlSelf->cva6_4core_soc_ws_top__DOT__l2_resp_valid = VL_RAND_RESET_I(1);
+    vlSelf->cva6_4core_soc_ws_top__DOT__l2_resp_valid = VL_RAND_RESET_I(4);
     vlSelf->cva6_4core_soc_ws_top__DOT__l2_resp_latency = VL_RAND_RESET_I(6);
     vlSelf->cva6_4core_soc_ws_top__DOT__ws_way_en = VL_RAND_RESET_I(16);
     vlSelf->cva6_4core_soc_ws_top__DOT__ws_way_sd = VL_RAND_RESET_I(16);
@@ -242,6 +252,7 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__cnt_instret_o = VL_RAND_RESET_Q(64);
     vlSelf->cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__cnt_cycles_o = VL_RAND_RESET_Q(64);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__state_q = VL_RAND_RESET_I(2);
+    vlSelf->cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__hold_q = VL_RAND_RESET_I(1);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__cur_ways_q = VL_RAND_RESET_I(5);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__target_ways_q = VL_RAND_RESET_I(5);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__wakeup_cnt_q = VL_RAND_RESET_I(4);
@@ -286,6 +297,11 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q = VL_RAND_RESET_I(1);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q = VL_RAND_RESET_I(4);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__chunk_dirty_cnt = VL_RAND_RESET_I(5);
+    vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__wb_left_q = VL_RAND_RESET_I(8);
+    vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__starve_q = VL_RAND_RESET_I(8);
+    vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_set_base = VL_RAND_RESET_I(9);
+    vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__resp_q = VL_RAND_RESET_I(1);
+    vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__resp_core_q = VL_RAND_RESET_I(2);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__hit_found = VL_RAND_RESET_I(1);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__hit_way = VL_RAND_RESET_I(4);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__victim_way = VL_RAND_RESET_I(4);
@@ -293,7 +309,7 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__set_valid = VL_RAND_RESET_I(16);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__drrip_victim = VL_RAND_RESET_I(4);
     vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT____Vcellinp__gen_l2_drrip__DOT__i_l2_repl__fill_i = VL_RAND_RESET_I(1);
-    vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__unnamedblk6__DOT__s = 0;
+    vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__unnamedblk12__DOT__s = 0;
     for (int __Vi0 = 0; __Vi0 < 512; ++__Vi0) {
         for (int __Vi1 = 0; __Vi1 < 16; ++__Vi1) {
             vlSelf->cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__gen_l2_drrip__DOT__i_l2_repl__DOT__rrpv_q[__Vi0][__Vi1] = VL_RAND_RESET_I(2);
@@ -658,6 +674,8 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q = VL_RAND_RESET_I(1);
     vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q = VL_RAND_RESET_I(4);
     vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q = VL_RAND_RESET_I(6);
+    vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__wb_left_q = VL_RAND_RESET_I(8);
+    vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__starve_q = VL_RAND_RESET_I(8);
     vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__stall_cnt_q = VL_RAND_RESET_I(6);
     vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__pc_q = VL_RAND_RESET_Q(64);
     vlSelf->__Vdly__cva6_4core_soc_ws_top__DOT____Vcellout__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__cnt_l1d_access_o = VL_RAND_RESET_Q(64);
@@ -797,12 +815,11 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_hits_q__v3 = 0;
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_hits_q__v17 = 0;
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__i_l2_ws_ctrl__DOT__atd_hits_q__v18 = 0;
-    vlSelf->__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0 = VL_RAND_RESET_I(10);
     vlSelf->__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0 = VL_RAND_RESET_I(4);
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v0 = 0;
+    vlSelf->__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1 = VL_RAND_RESET_I(10);
     vlSelf->__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1 = VL_RAND_RESET_I(4);
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v1 = 0;
-    vlSelf->__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2 = VL_RAND_RESET_I(10);
     vlSelf->__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2 = VL_RAND_RESET_I(4);
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v2 = 0;
     vlSelf->__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v3 = VL_RAND_RESET_I(10);
@@ -811,9 +828,12 @@ VL_ATTR_COLD void Vcva6_4core_soc_ws_top___024root___ctor_var_reset(Vcva6_4core_
     vlSelf->__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v4 = VL_RAND_RESET_I(10);
     vlSelf->__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v4 = VL_RAND_RESET_I(4);
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v4 = 0;
+    vlSelf->__VdlyVal__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5 = VL_RAND_RESET_I(10);
+    vlSelf->__VdlyDim0__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5 = VL_RAND_RESET_I(4);
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v5 = 0;
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v6 = 0;
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v7 = 0;
+    vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__l2_way_dirty_cnt__v8 = 0;
     vlSelf->__VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_valid__v0 = VL_RAND_RESET_I(6);
     vlSelf->__VdlySet__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_valid__v0 = 0;
     vlSelf->__VdlyDim1__cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__0__KET____DOT__i_cva6_tile__DOT__l1d_valid__v1 = VL_RAND_RESET_I(6);

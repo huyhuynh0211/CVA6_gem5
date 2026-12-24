@@ -1,0 +1,44 @@
+[*] 518 to 527 ns of build/power_paths.vcd
+[timestart] 518000
+[size] 1150 806
+[pos] -1 -1
+*-10.813781 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 220
+[signals_width] 230
+[sst_expanded] 0
+@28
+TOP.l2_seg_power_ctrl.clk_i
+@200
+-line from the DRAM
+@28
+TOP.l2_seg_power_ctrl.fill_try_i
+@24
+TOP.l2_seg_power_ctrl.fill_set_i[8:0]
+@24
+TOP.l2_seg_power_ctrl.fs[2:0]
+@28
+TOP.l2_seg_power_ctrl.fill_full_i
+@200
+-decision
+@28
+TOP.l2_seg_power_ctrl.fill_try
+@28
+TOP.l2_seg_power_ctrl.fill_grow
+@24
+TOP.l2_seg_power_ctrl.fill_wait[2:0]
+@24
+TOP.l2_seg_power_ctrl.hold_q[2:0]
+@200
+-ask for a way
+@28
+(4)TOP.l2_seg_power_ctrl.ask[7:0]
+@24
+TOP.l2_seg_power_ctrl.wq_q[3][4:0]
+@28
+TOP.l2_seg_power_ctrl.waking_q
+@22
+#{seg_en_o[3][15:0]} (64)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (65)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (66)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (67)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (68)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (69)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (70)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (71)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (72)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (73)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (74)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (75)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (76)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (77)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (78)TOP.l2_seg_power_ctrl.seg_en_o[127:0] (79)TOP.l2_seg_power_ctrl.seg_en_o[127:0]
+@200
+-output to the L2
+@28
+TOP.l2_seg_power_ctrl.fill_go_o

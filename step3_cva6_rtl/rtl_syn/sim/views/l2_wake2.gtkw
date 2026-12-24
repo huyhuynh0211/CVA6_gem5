@@ -1,0 +1,38 @@
+[*] 588 to 607 ns of build/power_ctrl.vcd
+[timestart] 588000
+[size] 1518 710
+[pos] -1 -1
+*-11.891784 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 220
+[signals_width] 244
+[sst_expanded] 0
+@28
+TOP.l2_syn_sim.i_l2.i_power.clk_i
+@200
+-requests
+@28
+TOP.l2_syn_sim.i_l2.i_power.req_valid_i
+@24
+TOP.l2_syn_sim.i_l2.i_power.rs[2:0]
+@28
+(7)TOP.l2_syn_sim.i_l2.i_power.touch[7:0]
+@28
+(6)TOP.l2_syn_sim.i_l2.i_power.touch[7:0]
+@200
+-sleep
+@24
+TOP.l2_syn_sim.i_l2.i_power.idle_q[0][7:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.rdy_q[0][2:0]
+@420
+TOP.l2_syn_sim.i_l2.i_power.credit_q[10:0]
+@28
+(7)TOP.l2_syn_sim.i_l2.i_power.seg_ret_o[7:0]
+@28
+(6)TOP.l2_syn_sim.i_l2.i_power.seg_ret_o[7:0]
+@24
+TOP.l2_syn_sim.i_l2.i_power.req_extra_o[3:0]
+@200
+-answer of the L2
+@28
+(3)TOP.l2_syn_sim.i_l2.resp_valid[3:0]

@@ -1,0 +1,12 @@
+strash
+&get -n
+&st
+&if -g -K 6
+&put
+map -B 0.9 -D 1000
+topo
+buffer -c -N 16
+topo
+upsize -D 1000 -T 60
+dnsize -D 1000 -T 60
+stime -p

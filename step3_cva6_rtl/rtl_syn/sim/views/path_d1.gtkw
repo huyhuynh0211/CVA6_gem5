@@ -1,0 +1,24 @@
+[*] 281 to 292 ns of build/power_paths.vcd
+[timestart] 281000
+[size] 1188 486
+[pos] -1 -1
+*-11.103288 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 220
+[signals_width] 200
+[sst_expanded] 0
+@28
+TOP.l2_seg_power_ctrl.clk_i
+@200
+-access
+@28
+TOP.l2_seg_power_ctrl.req_valid_i
+@28
+(7)TOP.l2_seg_power_ctrl.touch[7:0]
+@200
+-idle time
+@24
+TOP.l2_seg_power_ctrl.idle_q[0][7:0]
+@200
+-output
+@28
+(7)TOP.l2_seg_power_ctrl.seg_ret_o[7:0]

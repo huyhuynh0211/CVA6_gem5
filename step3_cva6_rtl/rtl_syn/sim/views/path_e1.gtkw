@@ -1,0 +1,24 @@
+[*] 308 to 318 ns of build/power_paths.vcd
+[timestart] 308000
+[size] 1120 486
+[pos] -1 -1
+*-10.965784 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 220
+[signals_width] 200
+[sst_expanded] 0
+@28
+TOP.l2_seg_power_ctrl.clk_i
+@200
+-waiting
+@28
+TOP.l2_seg_power_ctrl.req_valid_i
+@24
+TOP.l2_seg_power_ctrl.req_extra_o[3:0]
+@24
+TOP.l2_seg_power_ctrl.delay_now[3:0]
+@200
+-budget
+@28
+TOP.l2_seg_power_ctrl.tick
+@420
+TOP.l2_seg_power_ctrl.credit_q[10:0]

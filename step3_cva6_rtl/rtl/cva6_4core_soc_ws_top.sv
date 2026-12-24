@@ -4,13 +4,33 @@
 //
 // Configuration (./spec): final = L1_REPL 1, L2_REPL 1, STREAM_WAYS 2 (DRRIP everywhere,
 // streaming epochs keep 2 ways); regression = 0 / 0 / 4 (step-3 results of 2026-11-26).
+// WS_POLICY 2 = seg_guard (l2_seg_power_ctrl): L2_MODEL 1, any L1_REPL / L2_REPL (final: 0, 0).
 
 module cva6_4core_soc_ws_top
     import cva6_4core_l2_pkg::*;
 #(
     parameter int unsigned L1_REPL     = 1,   // L1I/L1D: 0 = round-robin, 1 = DRRIP
     parameter int unsigned L2_REPL     = 1,   // L2: 0 = FIFO, 1 = DRRIP
-    parameter int unsigned STREAM_WAYS = 2    // ways kept in a streaming epoch
+    parameter int unsigned STREAM_WAYS = 2,   // ways kept in a streaming epoch
+    parameter int unsigned WS_POLICY       = 0,   // 0 = atd_dirty_aware, 1 = footprint_guard, 2 = seg_guard
+    parameter int unsigned FG_START_WAYS   = 2,   // footprint_guard: ways on after reset
+    parameter int unsigned FG_STEP         = 1,   // footprint_guard: ways per wakeup
+    parameter int unsigned FG_GROW_T       = 1,   // footprint_guard: conflict evictions per wakeup
+    parameter int unsigned SG_SEGS         = 32,  // seg_guard: set segments per way
+    parameter int unsigned SG_START        = 0,   // seg_guard: ways on per segment after reset
+    parameter int unsigned SG_SLEEP_IDLE   = 256, // seg_guard: idle cycles before retention sleep, 0 = never
+    parameter int unsigned SG_SLEEP_WAKE   = 2,   // seg_guard: extra cycles of the waking access
+    parameter int unsigned SG_SLEEP_NEXT   = 4,   // seg_guard: last sets of a segment that wake the next one
+    parameter int unsigned SG_SLEEP_SHIFT  = 8,   // seg_guard: 1 delay cycle per 2^n cycles
+    // L2 internal port arbiter demand <-> flush (defaults = earlier behaviour)
+    parameter int unsigned PORT_ARB        = 0,   // 0 = flush beside demand, 1 = one port
+    parameter int unsigned FLUSH_SETS      = 16,  // sets per flush scan slot
+    parameter int unsigned FLUSH_WB_CYCLES = 0,   // port slots per dirty line written back
+    parameter int unsigned FLUSH_STARVE_K  = 16,  // lost cycles before a forced flush slot
+    // L2 MSHR + fill engine, port fill > demand > flush (L2_MODEL 1 needs PORT_ARB 1)
+    parameter int unsigned L2_MODEL        = 0,   // 0 = fill in the grant cycle (steps 1-3)
+    parameter int unsigned N_MSHR          = 8,   // MSHR entries: 4, 8, 16, 32
+    parameter int unsigned VICTIM_WB_CYCLES = 10  // port slots to read a dirty victim
 ) (
     input  logic                 clk_i,
     input  logic                 rst_ni,
@@ -48,7 +68,22 @@ module cva6_4core_soc_ws_top
     output logic [63:0]          ws_epochs_o,
     output logic [63:0]          ws_shutdowns_o,
     output logic [63:0]          ws_wakeups_o,
-    output logic [63:0]          ws_active_way_cycles_o
+    output logic [63:0]          ws_active_way_cycles_o,
+    // seg_guard: the way-cycle counters count way-segments, ws_segs_o per way (else 1)
+    output logic [63:0]          ws_segs_o,
+    output logic [63:0]          ws_awake_way_cycles_o,   // powered and not asleep
+    output logic [63:0]          ws_sleep_wakes_o,
+    output logic [63:0]          ws_sleep_delay_o,
+    output logic [63:0]          l2_flush_active_cycles_o,
+    output logic [63:0]          l2_flush_port_cycles_o,
+    output logic [63:0]          l2_demand_blocked_cycles_o,
+    output logic [63:0]          l2_mshr_merges_o,
+    output logic [63:0]          l2_mshr_max_used_o,
+    output logic [63:0]          l2_mshr_full_cycles_o,
+    output logic [63:0]          l2_fill_port_cycles_o,
+    output logic [63:0]          l2_demand_wait_fill_cycles_o,
+    output logic [63:0]          l2_read_wait_cnt_o,
+    output logic [63:0]          l2_read_wait_lat_sum_o
 );
 
     // Backing Main Memory Array (32 MiB starting at 0x8000_0000)
@@ -130,31 +165,37 @@ module cva6_4core_soc_ws_top
     // 4-Port Round-Robin L1-to-L2 Coherent Crossbar (L2XBar)
     logic [1:0]  arb_rr_q;
     logic [1:0]  arb_grant_id_q;
-    logic        arb_req_valid;
+    logic        arb_cand_valid;   // RR found a requester (before the L2 port arbiter)
+    logic        arb_req_valid;    // request granted to the L2 this cycle
+    logic        l2_flush_take;    // L2 tag/data port taken by the flush engine
     logic [1:0]  arb_req_core;
     logic        arb_req_write;
     logic [63:0] arb_req_addr;
     logic [1:0]  arb_cid_tmp;
 
-    logic        l2_resp_valid;
+    logic [NUM_CORES-1:0] l2_resp_valid;   // L2 response per core
+    logic [NUM_CORES-1:0] l2_core_busy;    // core granted and not answered yet
+    logic        l2_fill_busy;              // L2 port held by the fill engine (L2_MODEL 1)
+    logic        l2_mshr_full;              // no free MSHR entry (L2_MODEL 1)
+    logic        l2_alloc_conflict;         // fill without a free enabled way
     logic        l2_resp_hit;
     logic [5:0]  l2_resp_latency;
 
     always_comb begin
-        arb_req_valid = 1'b0;
+        arb_cand_valid = 1'b0;
         arb_req_core  = 2'd0;
         arb_req_write = 1'b0;
         arb_req_addr  = 64'd0;
         arb_cid_tmp   = 2'd0;
 
-        // Do not re-grant a core in the cycle it receives its L2 response (its request is still
-        // asserted for that one cycle); otherwise the L2, the epoch counter and the ATD see the
-        // same request twice.
+        // Do not re-grant a core until the cycle it receives its L2 response (its request stays
+        // asserted until then); otherwise the L2, the epoch counter and the ATD see the same
+        // request twice. L2_MODEL 0: l2_core_busy = response in G + 1 to the granted core.
         for (int k = 0; k < NUM_CORES; k++) begin
             arb_cid_tmp = arb_rr_q + k[1:0];
-            if (!arb_req_valid && core_l2_req_val[arb_cid_tmp] &&
-                !(l2_resp_valid && (arb_grant_id_q == arb_cid_tmp))) begin
-                arb_req_valid = 1'b1;
+            if (!arb_cand_valid && core_l2_req_val[arb_cid_tmp] &&
+                !l2_core_busy[arb_cid_tmp]) begin
+                arb_cand_valid = 1'b1;
                 arb_req_core  = arb_cid_tmp;
                 arb_req_write = core_l2_req_wr[arb_cid_tmp];
                 arb_req_addr  = core_l2_req_addr[arb_cid_tmp];
@@ -162,22 +203,92 @@ module cva6_4core_soc_ws_top
         end
 
         for (int i = 0; i < NUM_CORES; i++) begin
-            core_l2_resp_val[i] = l2_resp_valid && (arb_grant_id_q == i[1:0]);
+            core_l2_resp_val[i] = l2_resp_valid[i];
             core_l2_resp_lat[i] = l2_resp_latency;
         end
     end
 
+    // L2 internal port arbiter: a forced flush slot holds the grant (rr, grant id and the
+    // tile request stay unchanged; the way-shutdown controller sees no access). With
+    // PORT_ARB = 0 the flush runs beside demand (flush_take = flush_active) and never blocks.
+    // L2_MODEL 1: also a fill slot or a full MSHR holds it (fill > demand > flush).
+    assign arb_req_valid = arb_cand_valid && !l2_mshr_full && !l2_fill_busy &&
+                           !((PORT_ARB == 1) && l2_flush_take);
+
     // Way-Shutdown Controller <-> Shared L2 Wires
-    logic [L2_WAYS-1:0] ws_way_en;
-    logic [L2_WAYS-1:0] ws_way_sd;
+    localparam bit          SEG_GUARD = (WS_POLICY == 2);
+    localparam int unsigned N_SEGS    = SEG_GUARD ? SG_SEGS : 1;
+    logic [N_SEGS-1:0][L2_WAYS-1:0] ws_way_en;
+    logic [N_SEGS-1:0][L2_WAYS-1:0] ws_way_sd;
+    logic [3:0]            sg_req_extra;
+    logic                  sg_miss_alloc;
+    logic [5:0]            sg_miss_need;
+    logic [4:0]            sg_miss_free;
+    logic                  sg_fill_try, sg_fill_full, sg_fill_go;
+    logic [L2_SET_W-1:0]   sg_fill_set;
     logic               ws_wakeup_stall;
     logic               ws_flush_req;
     logic [3:0]         ws_flush_way;
     logic               ws_flush_done;
     logic [9:0]         l2_way_dirty_cnt [L2_WAYS];
 
-    assign l2_way_en_o = ws_way_en;
-    assign l2_way_sd_o = ws_way_sd;
+    assign ws_segs_o = 64'(N_SEGS);
+    always_comb begin                       // a way is on when one of its segments is
+        l2_way_en_o = '0;
+        l2_way_sd_o = '1;
+        for (int g = 0; g < N_SEGS; g++) begin
+            l2_way_en_o = l2_way_en_o | ws_way_en[g];
+            l2_way_sd_o = l2_way_sd_o & ws_way_sd[g];
+        end
+    end
+
+    generate
+    if (SEG_GUARD) begin : gen_seg_guard
+        logic [N_SEGS-1:0] seg_ret;         // to the retention switches (no function here)
+
+        l2_seg_power_ctrl #(
+            .SG_SEGS        (SG_SEGS),
+            .SG_START       (SG_START),
+            .WAKEUP_CYCLES  (6),
+            .SG_SLEEP_IDLE  (SG_SLEEP_IDLE),
+            .SG_SLEEP_WAKE  (SG_SLEEP_WAKE),
+            .SG_SLEEP_NEXT  (SG_SLEEP_NEXT),
+            .SG_SLEEP_SHIFT (SG_SLEEP_SHIFT)
+        ) i_l2_seg_ctrl (
+            .clk_i                  (clk_i),
+            .rst_ni                 (rst_ni),
+            .ws_enable_i            (ws_enable_i),
+            .req_valid_i            (arb_req_valid),
+            .req_set_i              (arb_req_addr[LINE_OFFSET_W + L2_SET_W - 1 : LINE_OFFSET_W]),
+            .req_extra_o            (sg_req_extra),
+            .miss_alloc_i           (sg_miss_alloc),
+            .miss_set_i             (arb_req_addr[LINE_OFFSET_W + L2_SET_W - 1 : LINE_OFFSET_W]),
+            .miss_need_i            (sg_miss_need),
+            .miss_free_i            (sg_miss_free),
+            .fill_try_i             (sg_fill_try),
+            .fill_set_i             (sg_fill_set),
+            .fill_full_i            (sg_fill_full),
+            .fill_go_o              (sg_fill_go),
+            .seg_en_o               (ws_way_en),
+            .seg_sd_o               (ws_way_sd),
+            .seg_ret_o              (seg_ret),
+            .cnt_wakeups_o          (ws_wakeups_o),
+            .cnt_active_way_cycles_o(ws_active_way_cycles_o),
+            .cnt_awake_way_cycles_o (ws_awake_way_cycles_o),
+            .cnt_sleep_wakes_o      (ws_sleep_wakes_o),
+            .cnt_sleep_delay_o      (ws_sleep_delay_o)
+        );
+        assign ws_flush_req    = 1'b0;      // no way is emptied
+        assign ws_flush_way    = 4'd0;
+        assign ws_wakeup_stall = 1'b0;      // in sg_req_extra, per segment
+        assign ws_epochs_o     = 64'd0;
+        assign ws_shutdowns_o  = 64'd0;
+    end else begin : gen_way_ctrl
+    assign sg_req_extra          = 4'd0;
+    assign sg_fill_go            = 1'b1;
+    assign ws_awake_way_cycles_o = ws_active_way_cycles_o;
+    assign ws_sleep_wakes_o      = 64'd0;
+    assign ws_sleep_delay_o      = 64'd0;
 
     // Instantiate atd_dirty_aware Way-Shutdown Controller
     l2_way_shutdown_ctrl #(
@@ -186,7 +297,11 @@ module cva6_4core_soc_ws_top
         .WAKEUP_CYCLES      (6),
         .DIRTY_FLUSH_THRESH (96),
         .ATD_NUM_SETS       (16),
-        .STREAM_WAYS        (STREAM_WAYS)
+        .STREAM_WAYS        (STREAM_WAYS),
+        .WS_POLICY          (WS_POLICY),
+        .FG_START_WAYS      (FG_START_WAYS),
+        .FG_STEP            (FG_STEP),
+        .FG_GROW_T          (FG_GROW_T)
     ) i_l2_ws_ctrl (
         .clk_i                  (clk_i),
         .rst_ni                 (rst_ni),
@@ -195,36 +310,62 @@ module cva6_4core_soc_ws_top
         .l2_req_is_write_i      (arb_req_write),
         .l2_req_addr_i          (arb_req_addr),
         .way_dirty_cnt_i        (l2_way_dirty_cnt),
+        .fill_busy_i            (l2_fill_busy),
+        .alloc_conflict_i       (l2_alloc_conflict),
         .flush_req_o            (ws_flush_req),
         .flush_way_o            (ws_flush_way),
         .flush_done_i           (ws_flush_done),
-        .way_en_o               (ws_way_en),
-        .way_sd_o               (ws_way_sd),
+        .way_en_o               (ws_way_en[0]),
+        .way_sd_o               (ws_way_sd[0]),
         .wakeup_stall_o         (ws_wakeup_stall),
         .cnt_epochs_o           (ws_epochs_o),
         .cnt_shutdowns_o        (ws_shutdowns_o),
         .cnt_wakeups_o          (ws_wakeups_o),
         .cnt_active_way_cycles_o(ws_active_way_cycles_o)
     );
+    end
+    endgenerate
 
     // Instantiate 512 KiB, 16-Way, Write-Back Shared L2 Cache with Dirty-Way Flush Engine
     cva6_shared_l2_16way_ws #(
-        .L2_REPL(L2_REPL)
+        .L2_REPL         (L2_REPL),
+        .PORT_ARB        (PORT_ARB),
+        .FLUSH_SETS      (FLUSH_SETS),
+        .FLUSH_WB_CYCLES (FLUSH_WB_CYCLES),
+        .FLUSH_STARVE_K  (FLUSH_STARVE_K),
+        .L2_MODEL        (L2_MODEL),
+        .N_MSHR          (N_MSHR),
+        .VICTIM_WB_CYCLES(VICTIM_WB_CYCLES),
+        .SEG_GUARD       (SEG_GUARD),
+        .SG_SEGS         (N_SEGS)
     ) i_shared_l2_ws (
         .clk_i                    (clk_i),
         .rst_ni                   (rst_ni),
         .way_en_i                 (ws_way_en),
-        .way_sd_i                 (ws_way_sd),
         .wakeup_stall_i           (ws_wakeup_stall),
+        .req_extra_i              (sg_req_extra),
+        .miss_alloc_o             (sg_miss_alloc),
+        .miss_need_o              (sg_miss_need),
+        .miss_free_o              (sg_miss_free),
+        .fill_try_o               (sg_fill_try),
+        .fill_set_o               (sg_fill_set),
+        .fill_full_o              (sg_fill_full),
+        .fill_go_i                (sg_fill_go),
         .flush_req_i              (ws_flush_req),
         .flush_way_i              (ws_flush_way),
         .flush_done_o             (ws_flush_done),
         .way_dirty_cnt_o          (l2_way_dirty_cnt),
+        .demand_cand_i            (arb_cand_valid),
+        .flush_take_o             (l2_flush_take),
+        .fill_busy_o              (l2_fill_busy),
+        .mshr_full_o              (l2_mshr_full),
+        .alloc_conflict_o         (l2_alloc_conflict),
         .req_valid_i              (arb_req_valid),
         .req_core_id_i            (arb_req_core),
         .req_is_write_i           (arb_req_write),
         .req_addr_i               (arb_req_addr),
         .resp_valid_o             (l2_resp_valid),
+        .core_busy_o              (l2_core_busy),
         .resp_is_hit_o            (l2_resp_hit),
         .resp_latency_o           (l2_resp_latency),
         .l1_inval_valid_o         (l1_inval_valid),
@@ -241,7 +382,17 @@ module cva6_4core_soc_ws_top
         .cnt_l2_way_hits_o        (l2_way_hits_o),
         .cnt_l2_core_acc_o        (l2_core_acc_o),
         .cnt_l2_core_hits_o       (l2_core_hits_o),
-        .cnt_l2_core_misses_o     (l2_core_misses_o)
+        .cnt_l2_core_misses_o     (l2_core_misses_o),
+        .cnt_flush_active_cycles_o  (l2_flush_active_cycles_o),
+        .cnt_flush_port_cycles_o    (l2_flush_port_cycles_o),
+        .cnt_demand_blocked_cycles_o(l2_demand_blocked_cycles_o),
+        .cnt_mshr_merges_o          (l2_mshr_merges_o),
+        .cnt_mshr_max_used_o        (l2_mshr_max_used_o),
+        .cnt_mshr_full_cycles_o     (l2_mshr_full_cycles_o),
+        .cnt_fill_port_cycles_o     (l2_fill_port_cycles_o),
+        .cnt_demand_wait_fill_cycles_o(l2_demand_wait_fill_cycles_o),
+        .cnt_read_wait_cnt_o        (l2_read_wait_cnt_o),
+        .cnt_read_wait_lat_sum_o    (l2_read_wait_lat_sum_o)
     );
 
     // Sequential DRAM Store Update, Crossbar Round-Robin Pointer, and HTIF tohost Monitor

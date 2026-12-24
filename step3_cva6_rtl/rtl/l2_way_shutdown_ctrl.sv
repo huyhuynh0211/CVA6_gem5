@@ -14,7 +14,13 @@ module l2_way_shutdown_ctrl
     parameter int unsigned WAKEUP_CYCLES      = 6,
     parameter int unsigned DIRTY_FLUSH_THRESH = 96,
     parameter int unsigned ATD_NUM_SETS       = 16,
-    parameter int unsigned STREAM_WAYS        = 4    // ways of a streaming epoch (./spec: 2)
+    parameter int unsigned STREAM_WAYS        = 4,   // ways of a streaming epoch (./spec: 2)
+    // WS_POLICY 0 = atd_dirty_aware, 1 = footprint_guard: start with FG_START_WAYS ways, wake
+    // FG_STEP more after FG_GROW_T fills that evicted a valid line while gated ways exist
+    parameter int unsigned WS_POLICY          = 0,
+    parameter int unsigned FG_START_WAYS      = 2,
+    parameter int unsigned FG_STEP            = 1,
+    parameter int unsigned FG_GROW_T          = 1
 ) (
     input  logic                        clk_i,
     input  logic                        rst_ni,
@@ -27,6 +33,11 @@ module l2_way_shutdown_ctrl
 
     // Per-Way Dirty Line Counters from Shared L2
     input  logic [9:0]                  way_dirty_cnt_i [L2_WAYS],
+    // L2_MODEL 1: the L2 fill engine holds the port this cycle (its victim was chosen from
+    // way_en): a way_en drop decided now is held until the first cycle without a fill
+    input  logic                        fill_busy_i,
+    // footprint_guard: the fill of this cycle finds no free enabled way in its set
+    input  logic                        alloc_conflict_i,
 
     // Dirty-Way Flush Handshake with Shared L2
     output logic                        flush_req_o,
@@ -52,12 +63,16 @@ module l2_way_shutdown_ctrl
     } ws_state_e;
 
     ws_state_e state_q;
+    logic      hold_q;      // in S_FLUSH_WAY: way_en drop of flush_way_o held (fill_busy_i)
 
     // Current & pending active way counts (1..16)
     logic [4:0]  cur_ways_q;
     logic [4:0]  target_ways_q;
     logic [3:0]  wakeup_cnt_q;
     logic [31:0] epoch_acc_q;
+    logic [7:0]  grow_cnt_q;    // footprint_guard: conflict evictions since the last wakeup
+    logic        grow_now;
+    logic [4:0]  grow_target;
 
     // Sampled-Set ATD: 16 sampled sets x 16 LRU stack positions (Tag only, 20-bit compressed tag + valid)
     // Samples 1 in 32 L2 sets: set_idx[4:0] == 5'b00000
@@ -140,6 +155,13 @@ module l2_way_shutdown_ctrl
 
     assign wakeup_stall_o = (state_q == S_WAKEUP_WAIT);
 
+    localparam logic [4:0] RESET_WAYS = (WS_POLICY == 1) ? 5'(FG_START_WAYS) : 5'd16;
+
+    assign grow_now    = (WS_POLICY == 1) && (state_q == S_IDLE) && (cur_ways_q < 5'd16) &&
+                         (grow_cnt_q >= 8'(FG_GROW_T));
+    assign grow_target = (6'(cur_ways_q) + 6'(FG_STEP) > 6'd16) ? 5'd16
+                                                                : cur_ways_q + 5'(FG_STEP);
+
     // Helper function to generate contiguous low-way bitmask for k ways
     function automatic logic [L2_WAYS-1:0] ways_to_mask(input logic [4:0] k);
         logic [L2_WAYS-1:0] m;
@@ -156,13 +178,15 @@ module l2_way_shutdown_ctrl
     always_ff @(posedge clk_i or negedge rst_ni) begin
         if (!rst_ni) begin
             state_q                 <= S_IDLE;
-            cur_ways_q              <= 5'd16;
-            target_ways_q           <= 5'd16;
+            hold_q                  <= 1'b0;
+            cur_ways_q              <= RESET_WAYS;
+            target_ways_q           <= RESET_WAYS;
+            grow_cnt_q              <= 8'd0;
             wakeup_cnt_q            <= 4'd0;
             epoch_acc_q             <= 32'd0;
             atd_acc_q               <= 32'd0;
-            way_en_o                <= 16'hFFFF;
-            way_sd_o                <= 16'h0000;
+            way_en_o                <= ways_to_mask(RESET_WAYS);
+            way_sd_o                <= ~ways_to_mask(RESET_WAYS);
             flush_req_o             <= 1'b0;
             flush_way_o             <= 4'd0;
             cnt_epochs_o            <= 64'd0;
@@ -212,6 +236,15 @@ module l2_way_shutdown_ctrl
                 epoch_acc_q <= epoch_acc_q + 32'd1;
             end
 
+            // footprint_guard: count conflict evictions while ways are gated
+            if (WS_POLICY == 1) begin
+                if (grow_now || (cur_ways_q >= 5'd16)) begin
+                    grow_cnt_q <= 8'd0;
+                end else if (alloc_conflict_i && (grow_cnt_q != 8'hFF)) begin
+                    grow_cnt_q <= grow_cnt_q + 8'd1;
+                end
+            end
+
             // 3. Way-Shutdown & Power-Gating FSM
             case (state_q)
                 S_IDLE: begin
@@ -220,6 +253,11 @@ module l2_way_shutdown_ctrl
                         way_en_o   <= 16'hFFFF;
                         way_sd_o   <= 16'h0000;
                         cur_ways_q <= 5'd16;
+                    end else if (grow_now) begin
+                        target_ways_q <= grow_target;
+                        way_sd_o      <= ~ways_to_mask(grow_target);
+                        wakeup_cnt_q  <= 4'(WAKEUP_CYCLES);
+                        state_q       <= S_WAKEUP_WAIT;
                     end else if (epoch_acc_q >= EPOCH_ACCESSES) begin
                         epoch_acc_q  <= 32'd0;
                         cnt_epochs_o <= cnt_epochs_o + 64'd1;
@@ -230,7 +268,9 @@ module l2_way_shutdown_ctrl
                             atd_hits_q[d] <= atd_hits_q[d] >> 1;
                         end
 
-                        if (calc_target_ways > cur_ways_q) begin
+                        if (WS_POLICY == 1) begin
+                            // footprint_guard: ways with data are never gated
+                        end else if (calc_target_ways > cur_ways_q) begin
                             // Wakeup transition (0 -> 1): deassert power-gate & wait T_wakeup
                             target_ways_q <= calc_target_ways;
                             way_sd_o      <= ~ways_to_mask(calc_target_ways);
@@ -240,17 +280,27 @@ module l2_way_shutdown_ctrl
                             // Shutdown transition (1 -> 0) with Dirty-Flush Cost Guard
                             if (way_dirty_cnt_i[cur_ways_q - 5'd1] <= 10'(DIRTY_FLUSH_THRESH)) begin
                                 target_ways_q                  <= calc_target_ways;
-                                way_en_o[cur_ways_q - 5'd1]    <= 1'b0;
-                                flush_req_o                    <= 1'b1;
                                 flush_way_o                    <= 4'(cur_ways_q - 5'd1);
                                 state_q                        <= S_FLUSH_WAY;
+                                if (fill_busy_i) begin
+                                    hold_q                     <= 1'b1;
+                                end else begin
+                                    way_en_o[cur_ways_q - 5'd1] <= 1'b0;
+                                    flush_req_o                 <= 1'b1;
+                                end
                             end
                         end
                     end
                 end
 
                 S_FLUSH_WAY: begin
-                    if (flush_done_i) begin
+                    if (hold_q) begin
+                        if (!fill_busy_i) begin
+                            way_en_o[flush_way_o] <= 1'b0;
+                            flush_req_o           <= 1'b1;
+                            hold_q                <= 1'b0;
+                        end
+                    end else if (flush_done_i) begin
                         // Complete power-gating of flushed way
                         way_sd_o[flush_way_o] <= 1'b1;
                         cnt_shutdowns_o       <= cnt_shutdowns_o + 64'd1;
@@ -259,10 +309,15 @@ module l2_way_shutdown_ctrl
                         // Chain-flush next way if still above target and within dirty guard
                         if (((cur_ways_q - 5'd1) > target_ways_q) &&
                             (way_dirty_cnt_i[cur_ways_q - 5'd2] <= 10'(DIRTY_FLUSH_THRESH))) begin
-                            way_en_o[cur_ways_q - 5'd2] <= 1'b0;
-                            flush_req_o                 <= 1'b1;
                             flush_way_o                 <= 4'(cur_ways_q - 5'd2);
                             state_q                     <= S_FLUSH_WAY;
+                            if (fill_busy_i) begin
+                                hold_q      <= 1'b1;
+                                flush_req_o <= 1'b0;
+                            end else begin
+                                way_en_o[cur_ways_q - 5'd2] <= 1'b0;
+                                flush_req_o                 <= 1'b1;
+                            end
                         end else begin
                             flush_req_o <= 1'b0;
                             state_q     <= S_IDLE;

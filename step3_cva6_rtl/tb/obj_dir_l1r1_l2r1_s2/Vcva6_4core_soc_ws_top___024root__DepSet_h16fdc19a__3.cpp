@@ -1042,7 +1042,7 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__6(Vcva6_
     IData/*31:0*/ __Vfunc_cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__xorshift32__11__y;
     __Vfunc_cva6_4core_soc_ws_top__DOT__gen_cva6_tiles__BRA__3__KET____DOT__i_cva6_tile__DOT__gen_l1_drrip__DOT__i_l1d_repl__DOT__xorshift32__11__y = 0;
     // Body
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 0U;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 0U;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core = 0U;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write = 0U;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_addr = 0ULL;
@@ -1050,9 +1050,8 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__6(Vcva6_
     if ((vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
          [cva6_4core_soc_ws_top__DOT__arb_cid_tmp] 
          & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 
@@ -1065,13 +1064,12 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__6(Vcva6_
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = (3U & 
                                                ((IData)(1U) 
                                                 + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_rr_q)));
-    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid)) 
+    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid)) 
           & vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
           [cva6_4core_soc_ws_top__DOT__arb_cid_tmp]) 
          & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 
@@ -1084,13 +1082,12 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__6(Vcva6_
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = (3U & 
                                                ((IData)(2U) 
                                                 + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_rr_q)));
-    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid)) 
+    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid)) 
           & vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
           [cva6_4core_soc_ws_top__DOT__arb_cid_tmp]) 
          & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 
@@ -1103,13 +1100,12 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__6(Vcva6_
     cva6_4core_soc_ws_top__DOT__arb_cid_tmp = (3U & 
                                                ((IData)(3U) 
                                                 + (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_rr_q)));
-    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid)) 
+    if ((((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid)) 
           & vlSelfRef.cva6_4core_soc_ws_top__DOT__core_l2_req_val
           [cva6_4core_soc_ws_top__DOT__arb_cid_tmp]) 
          & (~ ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__l2_resp_valid) 
-               & ((IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_grant_id_q) 
-                  == (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp)))))) {
-        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid = 1U;
+               >> (IData)(cva6_4core_soc_ws_top__DOT__arb_cid_tmp))))) {
+        vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid = 1U;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_core 
             = cva6_4core_soc_ws_top__DOT__arb_cid_tmp;
         vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_write 
@@ -2405,7 +2401,7 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__6(Vcva6_
                               [3U] >> 0x14U))));
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT____Vcellinp__gen_l2_drrip__DOT__i_l2_repl__fill_i 
         = ((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__hit_found)) 
-           & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_req_valid));
+           & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__arb_cand_valid));
     cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__gen_l2_drrip__DOT__i_l2_repl__DOT__free_ways 
         = ((~ (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__set_valid)) 
            & (IData)(vlSelfRef.cva6_4core_soc_ws_top__DOT__ws_way_en));

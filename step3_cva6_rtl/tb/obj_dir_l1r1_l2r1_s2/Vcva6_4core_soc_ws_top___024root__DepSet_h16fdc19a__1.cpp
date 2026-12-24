@@ -1304,13 +1304,17 @@ VL_INLINE_OPT void Vcva6_4core_soc_ws_top___024root___nba_sequent__TOP__1(Vcva6_
                | ((QData)((IData)(vlSelfRef.__VdlyVal__cva6_4core_soc_ws_top__DOT__dram_mem__v31)) 
                   << 0x38U));
     }
-    vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q 
-        = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__wb_left_q 
+        = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__wb_left_q;
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__starve_q 
+        = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__starve_q;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q 
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_way_q;
+    vlSelfRef.__VdlyCommitQueuecva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr.commit(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr);
+    vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q 
+        = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_active_q;
     vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q 
         = vlSelfRef.__Vdly__cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__flush_chunk_q;
-    vlSelfRef.__VdlyCommitQueuecva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr.commit(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__dirty_arr);
     vlSelfRef.__VdlyCommitQueuecva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__tag_arr.commit(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__tag_arr);
     vlSelfRef.__VdlyCommitQueuecva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__rr_ptr.commit(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__rr_ptr);
     vlSelfRef.__VdlyCommitQueuecva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr.commit(vlSelfRef.cva6_4core_soc_ws_top__DOT__i_shared_l2_ws__DOT__valid_arr);
