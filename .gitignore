@@ -4,14 +4,22 @@
 /mcpat_cacti/cacti/
 /.venv/
 /WORKLOG.md
+/backup/
 
 # Empty legacy folders
 /benchmarks/
 /configs/
 /results/
 
-# Build & simulation artifacts
-obj_dir/
+# docs/: only the figures
+/docs/*
+!/docs/*.png
+!/docs/*.jpg
+!/docs/*.jpeg
+!/docs/*.svg
+
+# Build & simulation artifacts (Verilator: obj_dir, obj_dir_<parameters>)
+obj_dir*/
 build/
 *.o
 *.fo
@@ -28,11 +36,20 @@ build/
 *.traces
 *.dasm
 
-# Raw gem5 per-run simulation logs (keep summary CSV, MD reports & PNG plots)
-step2_gem5_model/results/logs/
-step2_gem5_model/results/test_smoke/
-step1_baseline/results/logs/
-step3_cva6_rtl/results/logs/
+# gem5 run folders and raw logs (keep summary CSV, MD reports & PNG plots)
+m5out/
+/step2_gem5_model/results_seg_guard/gem5/
+/step2_gem5_model/results/test_smoke/
+/step1_baseline/results/logs*/
+/step2_gem5_model/results*/logs*/
+/step3_cva6_rtl/results/logs*/
+# quoted in spec.md section 11
+!/step2_gem5_model/results_mshr_e5/selftest_g8.log
+
+# Self-test programs, cache of the sweeps (report.md holds the tables)
+/step2_gem5_model/results*/**/cva6_rtl_selftest
+/step2_gem5_model/results*/**/engine
+/step2_gem5_model/results_sweep*/runs.csv
 
 # Python & OS temporary files
 __pycache__/
@@ -41,5 +58,8 @@ __pycache__/
 *.swp
 *~
 
+# Reports
 *.docx
 *.pdf
+
+*.pptx

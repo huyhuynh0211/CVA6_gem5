@@ -1,48 +1,74 @@
-# Gem5xCVA6 — Architecture as modeled (step 1–3)
+# Gem5xCVA6: architecture
 
-- SoC as modeled (RTL = gem5): [cva6_4core_l2_architecture.png](cva6_4core_l2_architecture.png) · [svg](cva6_4core_l2_architecture.svg)
-- L2 way-shutdown subsystem (step-3 final): [diagram_1_l2_ws_top.png](diagram_1_l2_ws_top.png) · [svg](diagram_1_l2_ws_top.svg)
-- Step-2 gem5 model structure: [cva6_gem5_architecture.png](cva6_gem5_architecture.png) · [svg](cva6_gem5_architecture.svg)
+State of 2026-12-24, final configuration `syn8`: the controller `seg_guard` with 8 segments per way in the synthesizable L2 of [`step3_cva6_rtl/rtl_syn/`](../step3_cva6_rtl/rtl_syn/). `seg8` is the same controller on the older L2 without a data path. Numbers and timing rules: [`spec.md`](../spec.md) section 14.
 
-Final configuration: L1_REPL = 1 (DRRIP), L2_REPL = 1 (DRRIP), controller `atd_dirty_aware`, STREAM_WAYS = 2.
-The only arbiter in the system is the L2XBar round-robin arbiter between the four tiles and the shared L2.
+| Figure | Shows | Script |
+| :--- | :--- | :--- |
+| [cva6_4core_l2_architecture](cva6_4core_l2_architecture.png) ([svg](cva6_4core_l2_architecture.svg)) | whole cluster: 4 cores, crossbar, L2, memory | [`draw_cva6_4core_l2_arch.py`](../scripts/draw_cva6_4core_l2_arch.py) |
+| [diagram_1_l2_ws_top](diagram_1_l2_ws_top.png) ([svg](diagram_1_l2_ws_top.svg)) | inside the L2, module by module: pipeline, MSHRs, SRAM macros, power controller | [`draw_rtl_block_diagrams.py`](../scripts/draw_rtl_block_diagrams.py) |
+| [cva6_current_architecture](cva6_current_architecture.png) ([svg](cva6_current_architecture.svg)) | one CVA6 core with its L1 caches | [`draw_cva6_current_arch.py`](../scripts/draw_cva6_current_arch.py) |
+| [cva6_gem5_architecture](cva6_gem5_architecture.png) ([svg](cva6_gem5_architecture.svg)) | gem5 model of the cluster (`--core cva6`) | [`draw_architecture.py`](../scripts/draw_architecture.py) |
 
-## Mermaid system diagram
+Draw them again from the repository root (needs matplotlib):
+
+```bash
+for f in scripts/draw_*.py; do .venv/bin/python "$f"; done
+```
+
+## Block diagram
 
 ```mermaid
 flowchart TB
-    subgraph CLUSTER["4 core tiles (cva6_core_tile_l1_ws)"]
+    subgraph CORES["4 x cva6.sv (fpga_linux_cv64a6)"]
         direction LR
-        T0["Tile 0<br/>RV64IMA_Zicsr blocking core<br/>L1I 16 KiB 4-way · L1D 32 KiB 8-way WT<br/>1 outstanding L2 request"]
-        T1["Tile 1<br/>(same)"]
-        T2["Tile 2<br/>(same)"]
-        T3["Tile 3<br/>(same)"]
+        C0["Core 0<br/>L1I 16 KiB, L1D 32 KiB write-through"]
+        C1["Core 1"]
+        C2["Core 2"]
+        C3["Core 3"]
     end
-
-    XBAR["L2XBar — 4-port round-robin arbiter<br/>1 grant / cycle · registered request · no re-grant of the tile being answered"]
-
-    subgraph L2SUB["Shared L2 subsystem"]
-        L2["cva6_shared_l2_16way_ws<br/>512 KiB · 16-way · 512 sets · 64 B · WB + write-allocate · tag-only<br/>DRRIP · hit 4 / miss 32 / dirty victim 42 / +6 wakeup<br/>1 request / cycle, no MSHR · L1D invalidation broadcast on every write<br/>per-way dirty counters · flush engine 16 sets / cycle"]
-        WS["l2_way_shutdown_ctrl (atd_dirty_aware)<br/>ATD 16 sampled sets × 16-deep LRU · epoch 2048 accesses<br/>streaming → 2 ways · else k* at 98.5 % (even, 2..16)<br/>dirty guard 96 · wakeup 6 cycles"]
-        WS -- "way_en · way_sd · wakeup_stall · flush_req/way" --> L2
-        L2 -- "flush_done · way_dirty_cnt" --> WS
+    XBAR["axi_xbar<br/>one read and one write in flight per core"]
+    ROM["Boot ROM"]
+    subgraph L2["Shared L2: l2_subsystem.sv, 512 KiB, 16 ways, write-back, FIFO"]
+        SLV["l2_axi_slave<br/>AMO, LR/SC"]
+        subgraph CORE["l2_core"]
+            PIPE["pipeline<br/>hit after 4 cycles"]
+            MSHR["16 MSHRs with line data<br/>fill engine"]
+            TAG["l2_tag_array<br/>32 macros; valid, dirty,<br/>FIFO pointer: flip-flops"]
+            DATA["l2_data_array<br/>128 macros of 4 KiB<br/>16 ways x 8 segments"]
+        end
+        CTRL["l2_seg_power_ctrl"]
+        WB["l2_wb_buffer<br/>4 lines"]
     end
+    MEM["Memory: l2_axi_mem.sv<br/>32 MiB, 28 cycles"]
 
-    DRAM["dram_mem — 32 MiB functional array @ 0x8000_0000<br/>(data of all tiles; miss / WB cost = latency number)"]
-    TB["Testbench: Verilator sim_main.cpp / gem5 Cva6SocMonitor<br/>tohost, ROI (boot_ready → tohost), CSV_LINE, CACTI energy, EDP"]
-
-    T0 & T1 & T2 & T3 -- "req: valid · is_write · addr" --> XBAR
-    XBAR -- "resp: valid · latency" --> T0 & T1 & T2 & T3
-    XBAR -- "req_valid · core_id · is_write · addr" --> L2
-    XBAR -. "snoop" .-> WS
-    L2 -. "l1_inval (valid · src_core · addr)" .-> T0 & T1 & T2 & T3
-    T0 & T1 & T2 & T3 <-- "imem / dmem data" --> DRAM
-    L2 & WS --> TB
+    C0 & C1 & C2 & C3 <-- "AXI4, 64 bit" --> XBAR
+    XBAR <--> ROM
+    XBAR <-- "AXI4, 64 bit, atomics" --> SLV
+    SLV -- "requests" --> PIPE
+    PIPE -- "answers of hits" --> SLV
+    MSHR -- "answers of misses" --> SLV
+    PIPE <--> TAG
+    PIPE <--> DATA
+    PIPE -- "misses" --> MSHR
+    MSHR -- "fill" --> DATA
+    CORE -- "requests, misses, fills" --> CTRL
+    CTRL -- "usable ways, wait cycles, fill go" --> CORE
+    CTRL -- "sd, ret" --> TAG & DATA
+    DATA -- "dirty victim" --> WB
+    MSHR <-- "line reads, 256 bit" --> MEM
+    WB -- "write-backs, 256 bit" --> MEM
 ```
 
-## Not modeled (target CVA6 SoC of the original plan)
+## Not in this design
 
-6-stage pipeline / memory-level parallelism, AXI4 system bus and peripherals (UART, PLIC, CLINT),
-L2 MSHRs and non-blocking fills, L2 data array (energy computed analytically), DRAM timing and bandwidth,
-coherence directory (broadcast invalidation instead), MinorCPU (gem5 uses TimingSimpleCPU + Cva6CoreTiming).
-`axi_l2_wb_wrap.sv` is a legacy wrapper and is not part of the simulated design.
+- Debug module, CLINT, PLIC, UART. The interrupt and debug inputs of the cores are tied to 0.
+- Coherence between the L1 caches. The programs synchronise with AMOs, which the L2 executes.
+- DRAM banks, rows and refresh. The memory answers after a fixed 28 cycles.
+- Layout of the L2. The netlist is synthesized with standard cells at 45 nm, the SRAM macros are models.
+
+## Other configurations in the repository
+
+- `step3_cva6_rtl/rtl/` holds the L2 without a data path (tags and timing only) and the older controllers (`atd_dirty_aware` / `atd_stream2`, `footprint_guard`).
+- `cva6_core_tile_l1_ws.sv` is the blocking RV64IMA core tile of the results labelled "core tile" in the [README](../README.md). gem5 still uses its model by default (`--core tile`).
+
+The figures of these configurations are in the git history of this folder.
