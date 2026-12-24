@@ -7,8 +7,7 @@
  * memory starts zeroed, so every .bss byte is already 0. Do not use it on
  * real hardware.
  *
- * Build (from step1_baseline/benchmarks), output in build_noclear/:
- *   same CFLAGS/LDFLAGS as the Makefile, with this file instead of crt0_4core.S.
+ * Default of step1_baseline/benchmarks/Makefile, output in build_noclear/.
  * .text.init stays below 0x80001000, so .tohost, .text, .data and .bss keep
  * the same addresses as the normal build.
  */

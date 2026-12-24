@@ -1,18 +1,41 @@
 #!/usr/bin/env python3
-"""Parse Step 1 CVA6 4-Core + 16-Way Shared L2 RTL Verilator logs into CSV & Markdown reports."""
+"""Parse Step 1 CVA6 4-Core + 16-Way Shared L2 RTL Verilator logs into CSV & Markdown reports.
 
+Called by run_step1_baseline.sh. Without arguments: the core-tile logs in results/logs/.
+"""
+
+import argparse
 import csv
 import glob
 import os
 
 STEP1_DIR = os.path.dirname(os.path.abspath(__file__))
 RESULTS_DIR = os.path.join(STEP1_DIR, "results")
-LOG_DIR = os.path.join(RESULTS_DIR, "logs")
+CORES = {
+    "step1_baseline": "4 core tile (`cva6_core_tile_l1.sv`)",
+    "step1_cva6_real": "4 CVA6 thật (`cva6/core/cva6.sv`)",
+}
+
+
+def check_golden(rows, path):
+    """Compare every field with an earlier run of the same RTL and ELFs."""
+    with open(path, encoding="utf-8") as f:
+        golden = {(g["benchmark"], g["l2_active_ways"]): g for g in csv.DictReader(f)}
+    known = [r for r in rows if (r["benchmark"], str(r["l2_active_ways"])) in golden]
+    diff = [r["benchmark"] for r in known
+            if any(str(v) != golden[r["benchmark"], str(r["l2_active_ways"])][k] for k, v in r.items())]
+    print(f"Golden: {len(known) - len(diff)}/{len(known)} equal" + (f" (differ: {', '.join(diff)})" if diff else ""))
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--logs", default=os.path.join(RESULTS_DIR, "logs"))
+    ap.add_argument("--name", default="step1_baseline", choices=CORES)
+    ap.add_argument("--golden")
+    args = ap.parse_args()
+
     rows = []
-    for log_path in sorted(glob.glob(os.path.join(LOG_DIR, "*.log"))):
+    for log_path in sorted(glob.glob(os.path.join(args.logs, "*.log"))):
         with open(log_path, "r", encoding="utf-8") as f:
             for line in f:
                 if line.startswith("CSV_LINE,"):
@@ -36,7 +59,7 @@ def main():
                             "dram_energy_nj": float(parts[14]),
                             "total_energy_nj": float(parts[15]),
                             "checksum": parts[16],
-                            # ROI = after crt0 has cleared .bss (write of boot_ready) until tohost
+                            # ROI = from the release of cores 1-3 (write of boot_ready) until tohost
                             "roi_start_cycle": int(parts[17]) if len(parts) >= 22 else 0,
                             "roi_cycles": int(parts[18]) if len(parts) >= 22 else int(parts[3]),
                             "roi_insts": int(parts[19]) if len(parts) >= 22 else int(parts[4]),
@@ -50,16 +73,18 @@ def main():
 
     rows.sort(key=lambda r: (r["benchmark"], -r["l2_active_ways"]))
 
-    csv_path = os.path.join(RESULTS_DIR, "step1_baseline_summary.csv")
+    csv_path = os.path.join(RESULTS_DIR, f"{args.name}_summary.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
     print(f"Saved CSV: {csv_path}")
 
-    md_path = os.path.join(RESULTS_DIR, "step1_baseline_report.md")
+    md_path = os.path.join(RESULTS_DIR, f"{args.name}_report.md")
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("# Bước 1 — Kết quả Mô phỏng CVA6 4-Core + 16-Way Shared L2 Baseline (Verilator RTL)\n\n")
+        f.write(f"Core: {CORES[args.name]}.\n\n")
+        f.write("ELF `benchmarks/build_noclear/`: không có pha khởi động (core 0 không xóa `.bss`).\n\n")
         f.write("| Benchmark | L2 Ways | SoC Cycles | ROI Cycles | 4-Core Insts | Agg. IPC | ROI IPC | L2 Accesses | L2 Hits | L2 Misses | L2 Miss Rate | ROI L2 Miss Rate | L2 Dirty WB | L2 Leak (mW) | L2 Dyn+Leak (nJ) | Total L2+DRAM (nJ) | Checksum |\n")
         f.write("| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |\n")
         for r in rows:
@@ -74,6 +99,8 @@ def main():
                 f"{l2_en:,.1f} | {r['total_energy_nj']:,.1f} | `{r['checksum']}` |\n"
             )
     print(f"Saved Markdown Report: {md_path}")
+    if args.golden and os.path.isfile(args.golden):
+        check_golden(rows, args.golden)
 
 
 if __name__ == "__main__":

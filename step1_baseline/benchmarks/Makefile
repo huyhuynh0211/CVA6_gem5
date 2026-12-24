@@ -23,7 +23,16 @@ BENCHMARKS := \
 	bm11_l2_stream_mix \
 	bm12_l2_dynamic_4phases
 
+# Default: no start-up stage (core 0 does not clear .bss; the simulators start with zeroed memory).
+# STARTUP=1 rebuilds the earlier ELFs with the .bss clear in build/ (only for results before 2026-12-23).
+STARTUP ?= 0
+ifeq ($(STARTUP),1)
 BUILD_DIR := build
+CRT0      := common/crt0_4core.S
+else
+BUILD_DIR := build_noclear
+CRT0      := common/crt0_4core_noclear.S
+endif
 ELFS := $(patsubst %,$(BUILD_DIR)/%.elf,$(BENCHMARKS))
 
 .PHONY: all clean size
@@ -33,8 +42,8 @@ all: $(BUILD_DIR) $(ELFS) size
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-$(BUILD_DIR)/%.elf: %.c common/crt0_4core.S common/syscalls_4core.c common/bench_4core.h common/link_4core.ld
-	$(CC) $(CFLAGS) common/crt0_4core.S common/syscalls_4core.c $< $(LDFLAGS) -o $@
+$(BUILD_DIR)/%.elf: %.c $(CRT0) common/syscalls_4core.c common/bench_4core.h common/link_4core.ld
+	$(CC) $(CFLAGS) $(CRT0) common/syscalls_4core.c $< $(LDFLAGS) -o $@
 	$(OBJDUMP) -d $@ > $@.dump
 
 size: $(ELFS)
